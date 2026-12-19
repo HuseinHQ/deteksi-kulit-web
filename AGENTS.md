@@ -76,7 +76,7 @@ Aturan: tambah dependency hanya jika fitur bawaan React/Next/browser tidak cukup
 | Ambil data | Server Component + Supabase server client | TanStack Query, SWR, axios (pakai `fetch`) |
 | State | `useState` lokal | Zustand, Redux, Context global |
 | DB | `@supabase/supabase-js` + `@supabase/ssr`. Tipe dari `supabase gen types typescript` → `src/lib/supabase/database.types.ts` | Prisma, Drizzle (RLS hanya berlaku lewat client Supabase) |
-| Migrasi | Supabase CLI (`bunx supabase ...`), file di `supabase/migrations/` | – |
+| Migrasi | Supabase CLI (devDependency `supabase`): `bunx supabase migration new <nama>` → `bunx supabase db push`; lalu `bun run db:types` | – |
 | Upload + drag & drop | `<input type="file" accept="image/*">` + event drag/drop bawaan | react-dropzone |
 | Perkecil gambar | `createImageBitmap` + `canvas.toBlob('image/jpeg', 0.9)` | browser-image-compression |
 | Toast | `sonner` via `bunx --bun shadcn@latest add sonner` | react-hot-toast |
@@ -131,7 +131,8 @@ src/
     detect/page.tsx             # halaman deteksi (sudah ada)
     detect/detect-form.tsx      # client: dropzone, resize, panggil action, tampilkan hasil
     detect/actions.ts           # Server Action: validasi → predict (+ simpan jika login, nanti)
-    login/page.tsx, register/page.tsx, auth/actions.ts
+    login/page.tsx, register/page.tsx # tipis, memanggil auth/auth-page.tsx
+    auth/actions.ts, auth/auth-form.tsx, auth/auth-page.tsx # signIn/signUp/signOut + form + kerangka halaman
     history/page.tsx            # daftar riwayat (wajib login)
     history/[id]/page.tsx       # detail
   components/ui/                # shadcn (generated)
@@ -140,7 +141,7 @@ src/
   components/prediction-result.tsx # tampilan top-k (dipakai landing & detect)
   lib/
     utils.ts                    # cn()
-    supabase/server.ts, supabase/client.ts
+    supabase/server.ts           # createClient() server + supabaseEnv(). client.ts baru dibuat jika ada komponen client yang butuh
     inference.ts                # predict(): fetch ke FastAPI + validasi respons (Zod) + kode error
     diseases.ts                 # 23 kelas: nama API → {id, en, urgent?} (deskripsi ditambah nanti)
 supabase/migrations/*.sql       # skema DB, dicommit
@@ -161,7 +162,7 @@ Error: `400` bukan gambar, `413` > 10 MB. `GET /` → `{status, model}` (nama fi
 ## Skema data (Supabase)
 
 ```sql
--- supabase/migrations/0001_diagnoses.sql
+-- ringkasan; file asli: supabase/migrations/*_diagnoses.sql
 create table public.diagnoses (
   id              uuid primary key default gen_random_uuid(),
   user_id         uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -203,9 +204,9 @@ Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika
 
 ## Roadmap
 
-1. **Fondasi**: ~~route `[lang]` + kamus + `proxy.ts`, next-themes, setup Playwright~~ (selesai). Sisa: Supabase client + generate types, migrasi `diagnoses` + bucket.
+1. ~~**Fondasi**~~ (selesai: route `[lang]`, kamus, `proxy.ts` + refresh sesi Supabase, next-themes, Playwright, migrasi `diagnoses` + bucket). `database.types.ts` masih ditulis manual sampai `bun run db:types` dijalankan.
 2. ~~**Deteksi tamu**~~ (selesai: `/[lang]/detect`, peringatan confidence < 50% & kategori `urgent` di top-3).
-3. **Auth**: register/login/logout (email + password).
+3. **Auth**: register/login/logout (email + password). Kode selesai, header menampilkan Masuk / nama + Keluar. Tanpa route konfirmasi email: "Confirm email" dimatikan di dashboard Supabase.
 4. **Riwayat**: simpan hasil saat login, halaman list + detail + hapus.
 5. ~~**Landing page**~~ (selesai: `src/app/[lang]/page.tsx`; CTA mengarah ke `/[lang]/detect` yang belum ada).
 6. Deploy (Vercel + HF Spaces).

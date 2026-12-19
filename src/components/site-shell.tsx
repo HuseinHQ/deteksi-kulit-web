@@ -1,7 +1,9 @@
+import { LogOutIcon } from "lucide-react";
 import Link from "next/link";
+import { signOut } from "@/app/[lang]/auth/actions";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
 import { LanguageSwitch, ThemeToggle } from "@/components/header-controls";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export function Logo() {
   return (
@@ -19,7 +21,16 @@ export function Logo() {
   );
 }
 
-export function SiteHeader({ lang, t }: { lang: Locale; t: Dictionary }) {
+export function SiteHeader({
+  lang,
+  t,
+  userName,
+}: {
+  lang: Locale;
+  t: Dictionary;
+  /** null = belum login */
+  userName: string | null;
+}) {
   // Pakai /{lang}#id agar link section juga berfungsi dari halaman lain.
   const nav = [
     { href: `/${lang}#tentang-kulit`, label: t.nav.skin },
@@ -37,7 +48,7 @@ export function SiteHeader({ lang, t }: { lang: Locale; t: Dictionary }) {
           className="flex shrink-0 items-center gap-2 font-medium whitespace-nowrap"
         >
           <Logo />
-          {t.brand}
+          <span className="hidden sm:inline">{t.brand}</span>
         </Link>
         <nav aria-label="Utama" className="hidden md:block">
           <ul className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -56,6 +67,32 @@ export function SiteHeader({ lang, t }: { lang: Locale; t: Dictionary }) {
         <div className="ml-auto flex items-center gap-1">
           <LanguageSwitch lang={lang} label={t.nav.switchLanguage} />
           <ThemeToggle label={t.nav.theme} />
+          {userName ? (
+            <form
+              action={signOut.bind(null, lang)}
+              className="flex items-center"
+            >
+              <span className="hidden max-w-40 truncate px-2 text-sm text-muted-foreground lg:inline">
+                {userName}
+              </span>
+              <Button
+                type="submit"
+                variant="ghost"
+                size="icon"
+                aria-label={t.nav.logout}
+                title={t.nav.logout}
+              >
+                <LogOutIcon />
+              </Button>
+            </form>
+          ) : (
+            <Link
+              href={`/${lang}/login`}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              {t.nav.login}
+            </Link>
+          )}
           <Link
             href={`/${lang}/detect`}
             className={buttonVariants({

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "next-themes";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
+import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import "../globals.css";
 import { getDictionary, hasLocale, locales } from "./dictionaries";
@@ -42,6 +43,11 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary(lang);
+  const supabase = await createClient();
+  const claims = (await supabase.auth.getClaims()).data?.claims;
+  const userName = claims
+    ? (claims.user_metadata?.full_name ?? claims.email ?? "")
+    : null;
 
   return (
     <html
@@ -62,7 +68,7 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <SiteHeader lang={lang} t={t} />
+          <SiteHeader lang={lang} t={t} userName={userName} />
           {children}
           <SiteFooter t={t} />
         </ThemeProvider>

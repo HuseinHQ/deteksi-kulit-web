@@ -12,7 +12,9 @@
     "faq": "FAQ",
     "cta": "Start Detection",
     "theme": "Toggle light/dark theme",
-    "switchLanguage": "Ganti ke Bahasa Indonesia"
+    "switchLanguage": "Ganti ke Bahasa Indonesia",
+    "login": "Sign in",
+    "logout": "Sign out"
   },
   "hero": {
     "eyebrow": "Deteksi Penyakit Kulit",
@@ -198,6 +200,40 @@
       "invalid_image": "The file could not be read as an image. Use a JPG, PNG, or WebP photo.",
       "too_large": "The photo is larger than 10 MB.",
       "unavailable": "The analysis server cannot be reached right now. Please try again shortly."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "heading": "Welcome back",
+      "description": "Sign in to save your detection results and view your history.",
+      "submit": "Sign in",
+      "switch": "No account yet?",
+      "switchLink": "Sign up"
+    },
+    "register": {
+      "title": "Sign up",
+      "heading": "Create an account",
+      "description": "Free. Your results are saved and visible only to you.",
+      "submit": "Create account",
+      "switch": "Already have an account?",
+      "switchLink": "Sign in"
+    },
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "pending": "Processing…",
+    "checkEmail": "Account created. Check your email to confirm it, then sign in.",
+    "privacy": "Photos are kept in private storage and can only be opened by your account. You can delete your history at any time.",
+    "errors": {
+      "invalid_input": "Please check your input. Passwords need at least 8 characters.",
+      "invalid_credentials": "Incorrect email or password.",
+      "email_taken": "This email is already registered. Please sign in.",
+      "weak_password": "Password is too weak. Use a longer or more varied one.",
+      "email_not_confirmed": "Email not confirmed yet. Check your inbox.",
+      "rate_limited": "Too many attempts. Try again in a few minutes.",
+      "unknown": "Something went wrong. Please try again."
     }
   }
 }

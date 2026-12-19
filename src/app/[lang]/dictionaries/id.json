@@ -12,7 +12,9 @@
     "faq": "FAQ",
     "cta": "Mulai Deteksi",
     "theme": "Ganti tema terang/gelap",
-    "switchLanguage": "Switch to English"
+    "switchLanguage": "Switch to English",
+    "login": "Masuk",
+    "logout": "Keluar"
   },
   "hero": {
     "eyebrow": "Skin Disease Detection System",
@@ -198,6 +200,40 @@
       "invalid_image": "File tidak bisa dibaca sebagai gambar. Gunakan foto JPG, PNG, atau WebP.",
       "too_large": "Ukuran foto melebihi 10 MB.",
       "unavailable": "Server analisis sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Masuk",
+      "heading": "Selamat datang kembali",
+      "description": "Masuk untuk menyimpan hasil deteksi dan melihat riwayatnya.",
+      "submit": "Masuk",
+      "switch": "Belum punya akun?",
+      "switchLink": "Daftar"
+    },
+    "register": {
+      "title": "Daftar",
+      "heading": "Buat akun",
+      "description": "Gratis. Hasil deteksi Anda tersimpan dan hanya bisa dilihat oleh Anda.",
+      "submit": "Buat akun",
+      "switch": "Sudah punya akun?",
+      "switchLink": "Masuk"
+    },
+    "name": "Nama lengkap",
+    "email": "Email",
+    "password": "Kata sandi",
+    "passwordHint": "Minimal 8 karakter.",
+    "pending": "Memproses…",
+    "checkEmail": "Akun berhasil dibuat. Cek email Anda untuk konfirmasi, lalu masuk.",
+    "privacy": "Foto disimpan di penyimpanan privat dan hanya bisa dibuka oleh akun Anda. Anda bisa menghapus riwayat kapan saja.",
+    "errors": {
+      "invalid_input": "Periksa kembali isian Anda. Kata sandi minimal 8 karakter.",
+      "invalid_credentials": "Email atau kata sandi salah.",
+      "email_taken": "Email ini sudah terdaftar. Silakan masuk.",
+      "weak_password": "Kata sandi terlalu lemah. Gunakan kata sandi yang lebih panjang atau bervariasi.",
+      "email_not_confirmed": "Email belum dikonfirmasi. Cek kotak masuk Anda.",
+      "rate_limited": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+      "unknown": "Terjadi kesalahan. Coba lagi."
     }
   }
 }
