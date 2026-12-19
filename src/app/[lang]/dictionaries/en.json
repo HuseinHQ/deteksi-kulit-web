@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "title": "Skin Disease Detection System",
+    "description": "Upload a photo of your skin and see the top three likely skin conditions from an Xception CNN model. Free, no account needed to try."
+  },
+  "brand": "Deteksi Kulit",
+  "nav": {
+    "skin": "About Skin",
+    "how": "How It Works",
+    "diseases": "Conditions",
+    "about": "About",
+    "faq": "FAQ",
+    "cta": "Start Detection",
+    "theme": "Toggle light/dark theme",
+    "switchLanguage": "Ganti ke Bahasa Indonesia"
+  },
+  "hero": {
+    "eyebrow": "Deteksi Penyakit Kulit",
+    "title1": "Skin Disease",
+    "title2": "Detection",
+    "description": "An image-based skin disease detection app. Upload a photo of the affected area and an Xception CNN model estimates the three most likely conditions.",
+    "cta": "Start Detection",
+    "secondary": "See how it works",
+    "note": "Free · No account needed to try"
+  },
+  "preview": {
+    "label": "Example result",
+    "file": "left_arm.jpg",
+    "top": "Most likely",
+    "others": "Other possibilities",
+    "disclaimer": "Not a medical diagnosis"
+  },
+  "facts": [
+    {
+      "value": "23",
+      "label": "skin disease categories recognized"
+    },
+    {
+      "value": "Xception",
+      "label": "CNN architecture with transfer learning"
+    },
+    {
+      "value": "Top-3",
+      "label": "possibilities with confidence scores"
+    },
+    {
+      "value": "ID · EN",
+      "label": "available in two languages"
+    }
+  ],
+  "skin": {
+    "eyebrow": "About skin",
+    "title": "The largest organ, and the most overlooked",
+    "body": [
+      "Skin covers your entire body, close to two square meters in adults, and makes up about 16% of body weight. It is the body's first line of defense against germs, ultraviolet light, and injury.",
+      "Because it is constantly exposed, skin is prone to infection, allergy, inflammation, and abnormal cell growth. Many of these conditions look alike, so they are easy to misread or ignore."
+    ],
+    "functionsTitle": "What skin does",
+    "functions": [
+      "Protects the body from germs, chemicals, and UV light",
+      "Regulates body temperature through sweat and blood vessels",
+      "Senses touch, pressure, heat, and pain",
+      "Helps the body produce vitamin D"
+    ],
+    "layersTitle": "Cross-section of skin",
+    "layers": [
+      {
+        "name": "Epidermis",
+        "desc": "The outer layer. It constantly renews itself and produces melanin, the pigment that gives skin its color."
+      },
+      {
+        "name": "Dermis",
+        "desc": "Holds collagen, blood vessels, nerves, sweat glands, and hair follicles."
+      },
+      {
+        "name": "Hypodermis",
+        "desc": "Fat tissue that keeps the body warm, absorbs impact, and stores energy."
+      }
+    ]
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "From photo to result in three steps",
+    "steps": [
+      {
+        "title": "Take a clear photo",
+        "desc": "Photograph the skin from 10–15 cm away in bright light with sharp focus. JPG or PNG, up to 10 MB."
+      },
+      {
+        "title": "The model analyzes it",
+        "desc": "The photo is resized to 299×299 pixels and processed by an Xception CNN trained on thousands of skin disease images from the DermNet dataset."
+      },
+      {
+        "title": "Read the result wisely",
+        "desc": "You get the three most likely conditions with their percentages. Sign in to save results to your history."
+      }
+    ]
+  },
+  "diseases": {
+    "eyebrow": "Coverage",
+    "title": "23 skin disease categories",
+    "description": "Categories follow the DermNet dataset grouping. Some categories combine conditions that look similar.",
+    "urgent": "See a doctor promptly if detected"
+  },
+  "about": {
+    "eyebrow": "About the project",
+    "title": "Built as an undergraduate thesis",
+    "body": [
+      "This website is part of an undergraduate thesis on image-based skin disease classification using Convolutional Neural Networks. It uses an Xception model retrained with transfer learning to recognize 23 skin disease categories.",
+      "The goal is simple: help people recognize a possible skin condition earlier, so they are encouraged to see a medical professional, not to replace one."
+    ],
+    "stackTitle": "Built with",
+    "stack": [
+      {
+        "label": "Model",
+        "value": "Xception (TensorFlow / Keras)"
+      },
+      {
+        "label": "Dataset",
+        "value": "DermNet, 23 categories"
+      },
+      {
+        "label": "Inference server",
+        "value": "Python FastAPI"
+      },
+      {
+        "label": "Web app",
+        "value": "Next.js"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "q": "Is this the same as a doctor's diagnosis?",
+        "a": "No. The result is an estimate from a machine learning model and can be wrong, especially for conditions that look alike. Treat it as initial information, then consult a doctor or dermatologist."
+      },
+      {
+        "q": "Do I need an account?",
+        "a": "No. You can try detection without an account. An account is only needed to save results to your history."
+      },
+      {
+        "q": "Is my photo stored?",
+        "a": "Without an account, your photo is only used for the analysis and is not stored. When signed in, photos are stored privately, visible only to you, and can be deleted at any time."
+      },
+      {
+        "q": "What kind of photo works best?",
+        "a": "A sharp, well-lit, unfiltered photo that clearly shows the affected skin. Avoid blurry, dark, or distant shots."
+      },
+      {
+        "q": "Why show three possibilities instead of one?",
+        "a": "Many skin conditions look alike, so a single answer can be misleading. The top three with their percentages give a more honest picture of how confident the model is."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Is a skin problem bothering you?",
+    "description": "Try a detection now. Free, no account needed.",
+    "button": "Start Detection"
+  },
+  "disclaimer": "Detection results are not a medical diagnosis and do not replace an examination by a doctor. If symptoms persist, get worse, or worry you, see a healthcare professional promptly.",
+  "footer": {
+    "tagline": "Image-based skin disease detection system.",
+    "note": "Undergraduate thesis project"
+  },
+  "detect": {
+    "title": "Detect — Skin Disease Detection",
+    "eyebrow": "Detection",
+    "heading": "Upload a skin photo",
+    "description": "Choose a photo of the affected skin. Without an account, the photo is only used for the analysis and is not stored.",
+    "dropTitle": "Drag a photo here, or click to choose",
+    "dropHint": "Or paste with Ctrl+V · JPG, PNG, WebP · up to 10 MB",
+    "change": "Change photo",
+    "analyze": "Analyze photo",
+    "analyzing": "Analyzing…",
+    "slow": "The server is waking up. The first request can take up to a minute.",
+    "tipsTitle": "Tips for a good photo",
+    "tips": [
+      "Use bright light, natural light if possible",
+      "Shoot from 10–15 cm away with the affected area in the center",
+      "Keep it in sharp focus, with no filters"
+    ],
+    "emptyTitle": "Your result will appear here",
+    "emptyDesc": "Upload a photo, then press “Analyze photo”.",
+    "resultTitle": "Analysis result",
+    "top": "Most likely",
+    "others": "Other possibilities",
+    "lowConfidenceTitle": "The model is not confident",
+    "lowConfidenceDesc": "The top possibility is below 50%. Try a clearer photo, or consult a doctor directly.",
+    "urgentTitle": "Please see a doctor promptly",
+    "urgentDesc": "One of the possibilities above belongs to a category that can be serious, such as skin cancer. See a doctor or dermatologist, whatever the percentage.",
+    "notSaved": "This result is not saved.",
+    "retry": "Try another photo",
+    "errorTitle": "Analysis failed",
+    "errors": {
+      "invalid_image": "The file could not be read as an image. Use a JPG, PNG, or WebP photo.",
+      "too_large": "The photo is larger than 10 MB.",
+      "unavailable": "The analysis server cannot be reached right now. Please try again shortly."
+    }
+  }
+}

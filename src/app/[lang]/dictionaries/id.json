@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "title": "Deteksi Penyakit Kulit — Skin Disease Detection System",
+    "description": "Unggah foto area kulit dan lihat tiga kemungkinan penyakit kulit teratas dari model CNN Xception. Gratis dan bisa dicoba tanpa akun."
+  },
+  "brand": "Deteksi Kulit",
+  "nav": {
+    "skin": "Tentang Kulit",
+    "how": "Cara Kerja",
+    "diseases": "Penyakit",
+    "about": "Tentang",
+    "faq": "FAQ",
+    "cta": "Mulai Deteksi",
+    "theme": "Ganti tema terang/gelap",
+    "switchLanguage": "Switch to English"
+  },
+  "hero": {
+    "eyebrow": "Skin Disease Detection System",
+    "title1": "Deteksi",
+    "title2": "Penyakit Kulit",
+    "description": "Aplikasi untuk mendeteksi penyakit kulit berbasis citra. Unggah foto area kulit yang bermasalah, lalu model CNN Xception akan memperkirakan tiga kemungkinan penyakit teratas.",
+    "cta": "Mulai Deteksi",
+    "secondary": "Lihat cara kerja",
+    "note": "Gratis · Bisa dicoba tanpa akun"
+  },
+  "preview": {
+    "label": "Contoh tampilan hasil",
+    "file": "lengan_kiri.jpg",
+    "top": "Kemungkinan teratas",
+    "others": "Kemungkinan lain",
+    "disclaimer": "Bukan diagnosis medis"
+  },
+  "facts": [
+    {
+      "value": "23",
+      "label": "kategori penyakit kulit yang dikenali"
+    },
+    {
+      "value": "Xception",
+      "label": "arsitektur CNN dengan transfer learning"
+    },
+    {
+      "value": "Top-3",
+      "label": "kemungkinan beserta persentase keyakinan"
+    },
+    {
+      "value": "ID · EN",
+      "label": "tersedia dalam dua bahasa"
+    }
+  ],
+  "skin": {
+    "eyebrow": "Tentang kulit",
+    "title": "Organ terbesar yang paling sering diabaikan",
+    "body": [
+      "Kulit menutupi seluruh permukaan tubuh, hampir dua meter persegi pada orang dewasa, dan menyumbang sekitar 16% berat badan. Kulit adalah garis pertahanan pertama tubuh terhadap kuman, sinar ultraviolet, dan cedera.",
+      "Karena terus terpapar lingkungan, kulit rentan terkena infeksi, alergi, peradangan, hingga pertumbuhan sel yang tidak normal. Banyak di antaranya tampak mirip satu sama lain, sehingga mudah disalahartikan atau dibiarkan."
+    ],
+    "functionsTitle": "Fungsi utama kulit",
+    "functions": [
+      "Melindungi tubuh dari kuman, zat kimia, dan sinar UV",
+      "Mengatur suhu tubuh lewat keringat dan pembuluh darah",
+      "Merasakan sentuhan, tekanan, panas, dan nyeri",
+      "Membantu tubuh membentuk vitamin D"
+    ],
+    "layersTitle": "Penampang kulit",
+    "layers": [
+      {
+        "name": "Epidermis",
+        "desc": "Lapisan terluar yang terus memperbarui diri dan menghasilkan melanin, pigmen pemberi warna kulit."
+      },
+      {
+        "name": "Dermis",
+        "desc": "Berisi kolagen, pembuluh darah, saraf, kelenjar keringat, dan folikel rambut."
+      },
+      {
+        "name": "Hipodermis",
+        "desc": "Jaringan lemak yang menjaga suhu tubuh, meredam benturan, dan menyimpan energi."
+      }
+    ]
+  },
+  "how": {
+    "eyebrow": "Cara kerja",
+    "title": "Dari foto ke hasil dalam tiga langkah",
+    "steps": [
+      {
+        "title": "Ambil foto yang jelas",
+        "desc": "Foto area kulit dari jarak 10–15 cm dengan cahaya terang dan fokus yang tajam. Format JPG atau PNG, maksimal 10 MB."
+      },
+      {
+        "title": "Model menganalisis citra",
+        "desc": "Foto diperkecil menjadi 299×299 piksel, lalu diproses oleh model CNN Xception yang dilatih dengan ribuan citra penyakit kulit dari dataset DermNet."
+      },
+      {
+        "title": "Baca hasilnya dengan bijak",
+        "desc": "Anda mendapat tiga kemungkinan penyakit teratas beserta persentasenya. Masuk ke akun untuk menyimpan hasil ke riwayat."
+      }
+    ]
+  },
+  "diseases": {
+    "eyebrow": "Cakupan",
+    "title": "23 kategori penyakit kulit",
+    "description": "Kategori mengikuti pengelompokan dataset DermNet. Beberapa kategori menggabungkan penyakit yang tampilannya serupa.",
+    "urgent": "Segera periksakan ke dokter jika terdeteksi"
+  },
+  "about": {
+    "eyebrow": "Tentang proyek",
+    "title": "Dibuat sebagai penelitian skripsi",
+    "body": [
+      "Website ini adalah bagian dari penelitian skripsi tentang klasifikasi penyakit kulit berbasis citra menggunakan Convolutional Neural Network. Model yang digunakan adalah Xception yang dilatih ulang dengan teknik transfer learning untuk mengenali 23 kategori penyakit kulit.",
+      "Tujuannya sederhana: membantu orang mengenali kemungkinan kondisi kulitnya lebih awal, agar terdorong berkonsultasi ke tenaga medis, bukan menggantikannya."
+    ],
+    "stackTitle": "Dibangun dengan",
+    "stack": [
+      {
+        "label": "Model",
+        "value": "Xception (TensorFlow / Keras)"
+      },
+      {
+        "label": "Dataset",
+        "value": "DermNet, 23 kategori"
+      },
+      {
+        "label": "Server inferensi",
+        "value": "Python FastAPI"
+      },
+      {
+        "label": "Aplikasi web",
+        "value": "Next.js"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Pertanyaan yang sering diajukan",
+    "items": [
+      {
+        "q": "Apakah hasil deteksi ini sama dengan diagnosis dokter?",
+        "a": "Tidak. Hasil deteksi hanyalah perkiraan dari model machine learning dan bisa keliru, terutama untuk penyakit yang tampak mirip. Jadikan hasilnya sebagai informasi awal, lalu konsultasikan ke dokter atau dokter spesialis kulit."
+      },
+      {
+        "q": "Apakah saya harus membuat akun?",
+        "a": "Tidak. Deteksi bisa dicoba tanpa akun. Akun hanya diperlukan jika Anda ingin menyimpan hasil deteksi ke riwayat."
+      },
+      {
+        "q": "Apakah foto saya disimpan?",
+        "a": "Tanpa akun, foto hanya dipakai untuk analisis dan tidak disimpan. Jika Anda masuk ke akun, foto disimpan secara privat, hanya bisa dilihat oleh Anda, dan bisa dihapus kapan saja."
+      },
+      {
+        "q": "Foto seperti apa yang memberi hasil terbaik?",
+        "a": "Foto yang fokus, terang, tanpa filter, dan memperlihatkan area kulit yang bermasalah dengan jelas. Hindari foto yang buram, terlalu gelap, atau diambil dari jarak terlalu jauh."
+      },
+      {
+        "q": "Mengapa yang ditampilkan tiga kemungkinan, bukan satu?",
+        "a": "Banyak penyakit kulit tampak mirip, sehingga satu jawaban saja bisa menyesatkan. Tiga kemungkinan teratas beserta persentasenya memberi gambaran yang lebih jujur tentang seberapa yakin model terhadap hasilnya."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Ada keluhan kulit yang mengganggu?",
+    "description": "Coba deteksi sekarang. Gratis, tanpa perlu membuat akun.",
+    "button": "Mulai Deteksi"
+  },
+  "disclaimer": "Hasil deteksi bukan diagnosis medis dan tidak menggantikan pemeriksaan oleh dokter. Jika keluhan berlanjut, memburuk, atau membuat Anda khawatir, segera periksakan ke tenaga kesehatan.",
+  "footer": {
+    "tagline": "Sistem deteksi penyakit kulit berbasis citra.",
+    "note": "Proyek penelitian skripsi"
+  },
+  "detect": {
+    "title": "Deteksi — Deteksi Penyakit Kulit",
+    "eyebrow": "Deteksi",
+    "heading": "Unggah foto kulit",
+    "description": "Pilih foto area kulit yang bermasalah. Tanpa akun, foto hanya dipakai untuk analisis dan tidak disimpan.",
+    "dropTitle": "Seret foto ke sini, atau klik untuk memilih",
+    "dropHint": "Atau tempel dengan Ctrl+V · JPG, PNG, WebP · maks. 10 MB",
+    "change": "Ganti foto",
+    "analyze": "Analisis foto",
+    "analyzing": "Menganalisis…",
+    "slow": "Server sedang dinyalakan. Permintaan pertama bisa memakan waktu hingga satu menit.",
+    "tipsTitle": "Tips foto yang baik",
+    "tips": [
+      "Gunakan cahaya terang, sebaiknya cahaya alami",
+      "Ambil dari jarak 10–15 cm, area bermasalah di tengah foto",
+      "Pastikan fokus tajam dan tanpa filter"
+    ],
+    "emptyTitle": "Hasil analisis akan muncul di sini",
+    "emptyDesc": "Unggah foto, lalu tekan “Analisis foto”.",
+    "resultTitle": "Hasil analisis",
+    "top": "Kemungkinan teratas",
+    "others": "Kemungkinan lain",
+    "lowConfidenceTitle": "Model kurang yakin",
+    "lowConfidenceDesc": "Persentase kemungkinan teratas di bawah 50%. Coba foto yang lebih jelas, atau konsultasikan langsung ke dokter.",
+    "urgentTitle": "Sebaiknya segera periksakan ke dokter",
+    "urgentDesc": "Salah satu kemungkinan di atas termasuk kategori yang bisa serius, seperti kanker kulit. Periksakan ke dokter atau dokter spesialis kulit, berapa pun persentasenya.",
+    "notSaved": "Hasil ini tidak disimpan.",
+    "retry": "Coba foto lain",
+    "errorTitle": "Analisis gagal",
+    "errors": {
+      "invalid_image": "File tidak bisa dibaca sebagai gambar. Gunakan foto JPG, PNG, atau WebP.",
+      "too_large": "Ukuran foto melebihi 10 MB.",
+      "unavailable": "Server analisis sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi."
+    }
+  }
+}

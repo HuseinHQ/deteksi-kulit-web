@@ -36,3 +36,186 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+# Project Brief — Web Deteksi Penyakit Kulit
+
+> Website skripsi: deteksi penyakit kulit dari foto memakai model CNN **Xception** (23 kelas DermNet).
+> Bagian ini ditulis manual. Teks di antara marker `<!-- BEGIN/END:nextjs-* -->` dikelola `next dev`, jangan diedit.
+> Ubah bagian **Keputusan** hanya jika pemilik proyek memintanya. Bagian **Belum diputuskan** jangan dikerjakan tanpa bertanya dulu.
+
+## Tujuan
+
+1. **Landing page** untuk promosi.
+2. **Deteksi**: upload foto kulit, tampilkan prediksi + top-3 + info penyakit. **Tamu boleh mencoba** (hasil tidak disimpan).
+3. **Akun + riwayat**: pengguna yang login, hasilnya tersimpan; bisa melihat daftar & detail riwayat serta menghapusnya.
+4. Fitur lain akan ditambah bertahap. Jangan membuat scaffolding "untuk nanti".
+
+## Keputusan (sudah final)
+
+| Hal | Pilihan | Alasan |
+|---|---|---|
+| Framework | Next.js 16 App Router, React 19, TS strict, React Compiler | Sudah terpasang |
+| UI | Tailwind v4 + shadcn (style `base-rhea`, **Base UI**, bukan Radix), ikon `lucide-react` | Sudah terpasang. Tambah komponen: `bunx --bun shadcn@latest add <nama>` |
+| Lint/format | Biome (`bun run lint`, `bun run format`). **Bukan ESLint/Prettier** | Sudah terpasang |
+| Package manager | **Bun** | `bun.lock` |
+| Auth + DB + Storage | **Supabase** (Auth email/password, Postgres + RLS, Storage) via `@supabase/ssr` | Satu layanan untuk semuanya. **Tidak pakai Cloudinary** |
+| Inferensi | FastAPI terpisah (repo `../skripsi-deteksi-penyakit-kulit/server`) | Model Python/TensorFlow |
+| Pola arsitektur | **Next.js sebagai BFF**: browser → Server Action → FastAPI → simpan ke Supabase | FastAPI tetap stateless, URL & key tidak terlihat publik |
+| i18n | **Indonesia (default `id`) + Inggris (`en`)**, sub-path `/[lang]/...`, kamus JSON bawaan (pola resmi di `node_modules/next/dist/docs/app/guides/internationalization.md`), **tanpa library i18n** | Dua bahasa saja, kamus sederhana sudah cukup |
+| Deploy | Next.js → **Vercel**; FastAPI → **Hugging Face Spaces** (Docker, CPU) | Model 96 MB + TF butuh RAM ~1–2 GB, tidak muat di serverless |
+| Admin / role | **Tidak ada di MVP** | Ditunda |
+
+## Library (yang dipakai & yang sengaja TIDAK dipakai)
+
+Aturan: tambah dependency hanya jika fitur bawaan React/Next/browser tidak cukup. Library di luar daftar ini harus ditanyakan ke pemilik proyek dulu.
+
+| Kebutuhan | Pakai | Jangan tambahkan |
+|---|---|---|
+| Validasi (respons FastAPI, form multi-field) | **`zod`** (v4). Schema didefinisikan di file yang memakainya. Cek sederhana (1–2 `if`, mis. tipe/ukuran file) tidak perlu Zod | – |
+| Form | `<form action={serverAction}>` + `useActionState` / `useFormStatus` (React 19) | react-hook-form, formik |
+| Ambil data | Server Component + Supabase server client | TanStack Query, SWR, axios (pakai `fetch`) |
+| State | `useState` lokal | Zustand, Redux, Context global |
+| DB | `@supabase/supabase-js` + `@supabase/ssr`. Tipe dari `supabase gen types typescript` → `src/lib/supabase/database.types.ts` | Prisma, Drizzle (RLS hanya berlaku lewat client Supabase) |
+| Migrasi | Supabase CLI (`bunx supabase ...`), file di `supabase/migrations/` | – |
+| Upload + drag & drop | `<input type="file" accept="image/*">` + event drag/drop bawaan | react-dropzone |
+| Perkecil gambar | `createImageBitmap` + `canvas.toBlob('image/jpeg', 0.9)` | browser-image-compression |
+| Toast | `sonner` via `bunx --bun shadcn@latest add sonner` | react-hot-toast |
+| Dark mode | **`next-themes`** (`attribute="class"`, `<html suppressHydrationWarning>`). Variabel `.dark` sudah ada di `globals.css` | – |
+| Format tanggal/angka | `Intl.DateTimeFormat` / `Intl.NumberFormat` dengan locale `lang` | date-fns, dayjs, moment |
+| Env vars | Dibaca langsung di modul server yang memakainya (mis. `lib/inference.ts`), lempar error jelas jika kosong | t3-env, file `env.ts` terpisah |
+| i18n | Kamus JSON (lihat di atas) | next-intl, i18next |
+| `className` | `cn()` dari `@/lib/utils` (paket `cn`) | clsx/tailwind-merge manual |
+| Testing | **Playwright** (E2E, folder `e2e/`) + `bun test` untuk fungsi murni | Jest, Vitest, Testing Library |
+
+Testing:
+- Playwright menguji alur utama: landing → deteksi tamu → hasil; register → login → deteksi → muncul di riwayat → hapus; ganti bahasa. Hasil tes bisa dipakai di bab pengujian skripsi (black-box).
+- E2E memakai FastAPI lokal (`INFERENCE_API_URL=http://localhost:8000`) dan gambar sintetis `e2e/fixtures/skin.jpg` (bukan citra DermNet, jangan commit citra dataset). Jangan menguji terhadap HF Spaces (cold start membuat tes flaky).
+- Menjalankan: (1) FastAPI: `cd ../skripsi-deteksi-penyakit-kulit && CUDA_VISIBLE_DEVICES= python3 -m uvicorn --app-dir server main:app --port 8000`; (2) `bunx playwright test` (otomatis menjalankan `bun dev`, atau set `BASE_URL` untuk server yang sudah jalan). Sekali saja di mesin baru: `bunx playwright install chromium --only-shell` + `sudo bunx playwright install-deps chromium`.
+
+## Arsitektur
+
+```
+Browser ──(FormData: gambar yg sudah diperkecil)──▶ Server Action (Next.js, Vercel)
+                                                      │ 1. POST {INFERENCE_API_URL}/predict  (header X-API-Key)
+                                                      │ 2. jika login: upload gambar → Supabase Storage (bucket privat)
+                                                      │ 3. jika login: insert baris → tabel diagnoses
+                                                      ▼
+                                               return hasil ke UI
+Server Components ──▶ baca riwayat langsung via Supabase server client (RLS yang membatasi akses)
+```
+
+Aturan pola (sengaja sederhana):
+- **Baca data** di Server Component langsung lewat Supabase server client. **Mutasi** lewat Server Action. Route Handler (`app/api/...`) hanya jika ada klien non-browser yang butuh.
+- **Tanpa** repository/service layer, DI, atau class wrapper. Fungsi biasa di `src/lib/`.
+- `'use client'` hanya untuk komponen yang butuh interaksi (form upload, preview, dropzone).
+- Otorisasi **selalu dicek di server** (Server Action / RLS). `proxy.ts` hanya untuk refresh session Supabase + redirect locale dan redirect optimistik, **bukan** satu-satunya pengaman.
+- Validasi input di setiap batas kepercayaan (Server Action): tipe file `image/*`, ukuran, user id dari session (bukan dari form).
+
+## Gotcha Next.js 16 (baca docs di `node_modules/next/dist/docs/` sebelum menulis kode)
+
+- `middleware.ts` **sudah diganti** menjadi `src/proxy.ts` (export `proxy`). Lihat `app/getting-started/proxy.md`.
+- Server Action body default **1 MB**. Set `experimental.serverActions.bodySizeLimit: '4mb'` di `next.config.ts`. Vercel membatasi body ±4.5 MB, jadi **perkecil gambar di client** (canvas → JPEG, sisi terpanjang ≤1024 px) sebelum dikirim. Model hanya memakai 299×299, jadi akurasi tidak terpengaruh.
+- `params` berupa Promise: `const { lang } = await params`. Gunakan helper global `PageProps<'/[lang]'>` / `LayoutProps`.
+- Root layout pindah ke `src/app/[lang]/layout.tsx` (set `<html lang={lang}>`).
+
+## Struktur folder (target)
+
+```
+src/
+  proxy.ts                      # refresh session Supabase + redirect ke /id atau /en
+  app/[lang]/
+    layout.tsx
+    page.tsx                    # landing (sudah ada)
+    dictionaries.ts             # getDictionary(lang), hasLocale, locales
+    dictionaries/id.json, en.json # semua teks UI; bentuk kedua file harus identik
+    detect/page.tsx             # halaman deteksi (sudah ada)
+    detect/detect-form.tsx      # client: dropzone, resize, panggil action, tampilkan hasil
+    detect/actions.ts           # Server Action: validasi → predict (+ simpan jika login, nanti)
+    login/page.tsx, register/page.tsx, auth/actions.ts
+    history/page.tsx            # daftar riwayat (wajib login)
+    history/[id]/page.tsx       # detail
+  components/ui/                # shadcn (generated)
+  components/site-shell.tsx     # SiteHeader, SiteFooter, Logo (dirender di layout)
+  components/header-controls.tsx # client: ThemeToggle, LanguageSwitch
+  components/prediction-result.tsx # tampilan top-k (dipakai landing & detect)
+  lib/
+    utils.ts                    # cn()
+    supabase/server.ts, supabase/client.ts
+    inference.ts                # predict(): fetch ke FastAPI + validasi respons (Zod) + kode error
+    diseases.ts                 # 23 kelas: nama API → {id, en, urgent?} (deskripsi ditambah nanti)
+supabase/migrations/*.sql       # skema DB, dicommit
+```
+Letakkan kode di dekat route yang memakainya. Pindahkan ke `lib/`/`components/` hanya jika dipakai di ≥2 tempat.
+
+## Kontrak API inferensi (FastAPI)
+
+`POST {INFERENCE_API_URL}/predict?top_k=3`, multipart `file`, maks 10 MB.
+```json
+{ "prediksi": "Eczema", "confidence": 0.8123,
+  "top_k": [{ "kelas": "Eczema", "probabilitas": 0.8123 }, ...] }
+```
+Error: `400` bukan gambar, `413` > 10 MB. `GET /` → `{status, model}` (nama file model).
+- Nama kelas = string persis dari `model/class_names.txt` (23 kelas, bahasa Inggris). Label tampilan diambil dari `src/lib/diseases.ts`. **Jangan** ubah string kelas yang disimpan di DB.
+- HF Spaces bisa *sleep*: request pertama bisa lambat (puluhan detik). UI wajib punya loading state dan pesan error/timeout yang jelas.
+
+## Skema data (Supabase)
+
+```sql
+-- supabase/migrations/0001_diagnoses.sql
+create table public.diagnoses (
+  id              uuid primary key default gen_random_uuid(),
+  user_id         uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  image_path      text not null,              -- path di bucket privat 'diagnoses': {user_id}/{id}.jpg
+  predicted_class text not null,              -- string kelas persis dari API
+  confidence      real not null check (confidence between 0 and 1),
+  top_k           jsonb not null,             -- array {kelas, probabilitas} dari API
+  model_version   text not null,
+  created_at      timestamptz not null default now()
+);
+create index on public.diagnoses (user_id, created_at desc);
+alter table public.diagnoses enable row level security;
+-- policy select/insert/delete: auth.uid() = user_id. Tidak ada update (hasil immutable).
+```
+- Storage: bucket **privat** `diagnoses`, policy: user hanya bisa akses folder `{auth.uid()}/`. Tampilkan gambar via **signed URL**. Foto medis = data sensitif, jangan pernah dibuat public.
+- Nama user: simpan di `user_metadata.full_name` saat register. Tabel `profiles` baru dibuat jika ada fitur personalisasi yang membutuhkannya.
+- Hapus riwayat = hapus baris **dan** file storage-nya.
+
+## Env vars (`.env.local`, jangan dicommit)
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # anon/publishable key
+INFERENCE_API_URL=                      # server-only, tanpa NEXT_PUBLIC_
+INFERENCE_API_KEY=                      # server-only
+```
+
+## UX & aspek medis (wajib)
+
+- Setiap halaman hasil menampilkan **disclaimer**: hasil bukan diagnosis medis, konsultasikan ke dokter.
+- Selalu tampilkan top-3 beserta persentase, bukan hanya prediksi teratas.
+- Kelas berisiko (mis. *Melanoma*, *Actinic Keratosis/BCC*) → tampilkan anjuran segera ke dokter (pakai field `urgent` di `diseases.ts`).
+- Aksesibilitas dasar: label form, alt text, kontras, bisa dipakai dengan keyboard.
+
+## Perintah
+
+`bun dev` · `bun run build` · `bun run lint` · `bun run format` · `bunx --bun shadcn@latest add <komponen>` · `bun test` · `bunx playwright test`
+Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika alur utama berubah, tes Playwright terkait juga harus lulus.
+
+## Roadmap
+
+1. **Fondasi**: ~~route `[lang]` + kamus + `proxy.ts`, next-themes, setup Playwright~~ (selesai). Sisa: Supabase client + generate types, migrasi `diagnoses` + bucket.
+2. ~~**Deteksi tamu**~~ (selesai: `/[lang]/detect`, peringatan confidence < 50% & kategori `urgent` di top-3).
+3. **Auth**: register/login/logout (email + password).
+4. **Riwayat**: simpan hasil saat login, halaman list + detail + hapus.
+5. ~~**Landing page**~~ (selesai: `src/app/[lang]/page.tsx`; CTA mengarah ke `/[lang]/detect` yang belum ada).
+6. Deploy (Vercel + HF Spaces).
+
+## Belum diputuskan / TODO
+
+- [ ] **FastAPI** (repo Python): tambah cek header `X-API-Key`, dan sertakan `model_version` di respons `/predict`.
+- [x] Ambang *confidence* rendah: **< 0.5** → peringatan "model kurang yakin" (`LOW_CONFIDENCE` di `detect-form.tsx`).
+- [ ] Isi deskripsi & saran untuk 23 kelas (`diseases.ts`): sumber referensinya dari mana?
+- [ ] Validasi "ini bukan foto kulit" (model tetap akan memberi salah satu dari 23 kelas untuk gambar apa pun).
+- [ ] Login via Google (OAuth)? Belum masuk MVP.
+- [ ] Rate limit deteksi tamu (siapa pun bisa memanggil Server Action berulang-ulang ke FastAPI). Untuk MVP dibiarkan, tambahkan sebelum deploy publik.
+- [ ] Fitur pasca-MVP: halaman evaluasi model (dari `reports/`), halaman ensiklopedia penyakit, admin dashboard.
