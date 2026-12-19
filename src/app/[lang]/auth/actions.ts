@@ -9,6 +9,7 @@ export type AuthError =
   | "invalid_input"
   | "invalid_credentials"
   | "email_taken"
+  | "email_invalid"
   | "weak_password"
   | "email_not_confirmed"
   | "rate_limited"
@@ -41,6 +42,8 @@ function toAuthError(code: string | undefined): AuthError {
     case "user_already_exists":
     case "email_exists":
       return "email_taken";
+    case "email_address_invalid":
+      return "email_invalid";
     case "weak_password":
       return "weak_password";
     case "email_not_confirmed":

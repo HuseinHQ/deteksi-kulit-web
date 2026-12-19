@@ -230,6 +230,7 @@
       "invalid_input": "Periksa kembali isian Anda. Kata sandi minimal 8 karakter.",
       "invalid_credentials": "Email atau kata sandi salah.",
       "email_taken": "Email ini sudah terdaftar. Silakan masuk.",
+      "email_invalid": "Alamat email ini tidak bisa dipakai. Gunakan alamat email lain yang aktif.",
       "weak_password": "Kata sandi terlalu lemah. Gunakan kata sandi yang lebih panjang atau bervariasi.",
       "email_not_confirmed": "Email belum dikonfirmasi. Cek kotak masuk Anda.",
       "rate_limited": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",

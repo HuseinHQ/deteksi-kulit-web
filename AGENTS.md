@@ -76,7 +76,7 @@ Aturan: tambah dependency hanya jika fitur bawaan React/Next/browser tidak cukup
 | Ambil data | Server Component + Supabase server client | TanStack Query, SWR, axios (pakai `fetch`) |
 | State | `useState` lokal | Zustand, Redux, Context global |
 | DB | `@supabase/supabase-js` + `@supabase/ssr`. Tipe dari `supabase gen types typescript` → `src/lib/supabase/database.types.ts` | Prisma, Drizzle (RLS hanya berlaku lewat client Supabase) |
-| Migrasi | Supabase CLI (devDependency `supabase`): `bunx supabase migration new <nama>` → `bunx supabase db push`; lalu `bun run db:types` | – |
+| Migrasi | Supabase CLI (devDependency `supabase`): `bunx supabase migration new <nama>` → `bunx supabase db push --remote` (CLI v3: tanpa `--remote` menargetkan stack lokal); lalu `bun run db:types`. Atau lewat MCP Supabase (`apply_migration`), lalu samakan nama file lokal dengan versi di `list_migrations` | – |
 | Upload + drag & drop | `<input type="file" accept="image/*">` + event drag/drop bawaan | react-dropzone |
 | Perkecil gambar | `createImageBitmap` + `canvas.toBlob('image/jpeg', 0.9)` | browser-image-compression |
 | Toast | `sonner` via `bunx --bun shadcn@latest add sonner` | react-hot-toast |
@@ -89,6 +89,7 @@ Aturan: tambah dependency hanya jika fitur bawaan React/Next/browser tidak cukup
 
 Testing:
 - Playwright menguji alur utama: landing → deteksi tamu → hasil; register → login → deteksi → muncul di riwayat → hapus; ganti bahasa. Hasil tes bisa dipakai di bab pengujian skripsi (black-box).
+- `e2e/auth.spec.ts` membuat akun sungguhan di project Supabase (email `e2e-<timestamp>@...`). Syarat: "Confirm email" mati (cek: `GET {SUPABASE_URL}/auth/v1/settings` → `mailer_autoconfirm: true`), agar tidak ada email terkirim ke alamat palsu. Hapus akun tes berkala: `delete from auth.users where email like 'e2e-%'`.
 - E2E memakai FastAPI lokal (`INFERENCE_API_URL=http://localhost:8000`) dan gambar sintetis `e2e/fixtures/skin.jpg` (bukan citra DermNet, jangan commit citra dataset). Jangan menguji terhadap HF Spaces (cold start membuat tes flaky).
 - Menjalankan: (1) FastAPI: `cd ../skripsi-deteksi-penyakit-kulit && CUDA_VISIBLE_DEVICES= python3 -m uvicorn --app-dir server main:app --port 8000`; (2) `bunx playwright test` (otomatis menjalankan `bun dev`, atau set `BASE_URL` untuk server yang sudah jalan). Sekali saja di mesin baru: `bunx playwright install chromium --only-shell` + `sudo bunx playwright install-deps chromium`.
 

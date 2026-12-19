@@ -230,6 +230,7 @@
       "invalid_input": "Please check your input. Passwords need at least 8 characters.",
       "invalid_credentials": "Incorrect email or password.",
       "email_taken": "This email is already registered. Please sign in.",
+      "email_invalid": "This email address can't be used. Please use another active email address.",
       "weak_password": "Password is too weak. Use a longer or more varied one.",
       "email_not_confirmed": "Email not confirmed yet. Check your inbox.",
       "rate_limited": "Too many attempts. Try again in a few minutes.",

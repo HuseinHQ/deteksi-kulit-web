@@ -15,6 +15,10 @@ create index diagnoses_user_created_idx on public.diagnoses (user_id, created_at
 
 alter table public.diagnoses enable row level security;
 
+-- Akses Data API hanya untuk pengguna login (tamu tidak menyimpan riwayat). Tanpa UPDATE.
+revoke all on public.diagnoses from anon, authenticated;
+grant select, insert, delete on public.diagnoses to authenticated;
+
 -- (select auth.uid()) dievaluasi sekali per query, bukan per baris.
 create policy "diagnoses: lihat milik sendiri" on public.diagnoses
   for select to authenticated using ((select auth.uid()) = user_id);
