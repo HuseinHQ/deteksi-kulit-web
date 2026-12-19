@@ -1,9 +1,14 @@
-import { diseaseLabel } from "@/lib/diseases";
+import { StethoscopeIcon, TriangleAlertIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { DISEASES, diseaseLabel } from "@/lib/diseases";
 import { cn } from "@/lib/utils";
 
 export type TopK = { kelas: string; probabilitas: number }[];
 
-const pct = (p: number) => `${Math.round(p * 100)}%`;
+/** Di bawah ini prediksi teratas dianggap "model kurang yakin". */
+export const LOW_CONFIDENCE = 0.5;
+
+export const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /** Top-k hasil model: satu prediksi utama besar + sisanya sebagai bar kecil. */
 export function PredictionResult({
@@ -52,6 +57,42 @@ export function PredictionResult({
             ))}
           </ul>
         </>
+      )}
+    </div>
+  );
+}
+
+/** Peringatan medis untuk satu hasil: kategori berisiko di top-k & confidence rendah. */
+export function ResultAlerts({
+  topK,
+  labels,
+}: {
+  topK: TopK;
+  labels: {
+    urgentTitle: string;
+    urgentDesc: string;
+    lowConfidenceTitle: string;
+    lowConfidenceDesc: string;
+  };
+}) {
+  const urgent = topK.some((r) => DISEASES[r.kelas]?.urgent);
+  const unsure = topK[0].probabilitas < LOW_CONFIDENCE;
+  if (!urgent && !unsure) return null;
+  return (
+    <div className="space-y-3">
+      {urgent && (
+        <Alert variant="destructive">
+          <StethoscopeIcon />
+          <AlertTitle>{labels.urgentTitle}</AlertTitle>
+          <AlertDescription>{labels.urgentDesc}</AlertDescription>
+        </Alert>
+      )}
+      {unsure && (
+        <Alert>
+          <TriangleAlertIcon />
+          <AlertTitle>{labels.lowConfidenceTitle}</AlertTitle>
+          <AlertDescription>{labels.lowConfidenceDesc}</AlertDescription>
+        </Alert>
       )}
     </div>
   );

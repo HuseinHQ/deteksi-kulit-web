@@ -14,7 +14,8 @@
     "theme": "Toggle light/dark theme",
     "switchLanguage": "Ganti ke Bahasa Indonesia",
     "login": "Sign in",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "history": "History"
   },
   "hero": {
     "eyebrow": "Deteksi Penyakit Kulit",
@@ -200,7 +201,11 @@
       "invalid_image": "The file could not be read as an image. Use a JPG, PNG, or WebP photo.",
       "too_large": "The photo is larger than 10 MB.",
       "unavailable": "The analysis server cannot be reached right now. Please try again shortly."
-    }
+    },
+    "saved": "Saved to your history.",
+    "viewSaved": "View details",
+    "saveFailed": "The result couldn't be saved to your history.",
+    "loginToSave": "Sign in to save"
   },
   "auth": {
     "login": {
@@ -236,5 +241,25 @@
       "rate_limited": "Too many attempts. Try again in a few minutes.",
       "unknown": "Something went wrong. Please try again."
     }
+  },
+  "history": {
+    "title": "Detection history",
+    "eyebrow": "History",
+    "description": "Detection results saved to your account. Only you can see them.",
+    "empty": "No history yet",
+    "emptyDesc": "Results are saved automatically while you are signed in.",
+    "emptyCta": "Start a detection",
+    "limitNote": "Showing the latest {shown} of {total} results.",
+    "urgentMark": "High-risk category",
+    "back": "Back to history",
+    "detailTitle": "Detection details",
+    "photoAlt": "Analyzed skin photo",
+    "model": "Model version",
+    "delete": "Delete",
+    "deleteTitle": "Delete this result?",
+    "deleteDesc": "The photo and result will be permanently deleted and cannot be restored.",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteError": "Couldn't delete. Please try again."
   }
 }

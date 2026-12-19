@@ -14,7 +14,8 @@
     "theme": "Ganti tema terang/gelap",
     "switchLanguage": "Switch to English",
     "login": "Masuk",
-    "logout": "Keluar"
+    "logout": "Keluar",
+    "history": "Riwayat"
   },
   "hero": {
     "eyebrow": "Skin Disease Detection System",
@@ -200,7 +201,11 @@
       "invalid_image": "File tidak bisa dibaca sebagai gambar. Gunakan foto JPG, PNG, atau WebP.",
       "too_large": "Ukuran foto melebihi 10 MB.",
       "unavailable": "Server analisis sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi."
-    }
+    },
+    "saved": "Tersimpan ke riwayat.",
+    "viewSaved": "Lihat detail",
+    "saveFailed": "Hasil tidak berhasil disimpan ke riwayat.",
+    "loginToSave": "Masuk untuk menyimpan"
   },
   "auth": {
     "login": {
@@ -236,5 +241,25 @@
       "rate_limited": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
       "unknown": "Terjadi kesalahan. Coba lagi."
     }
+  },
+  "history": {
+    "title": "Riwayat deteksi",
+    "eyebrow": "Riwayat",
+    "description": "Hasil deteksi yang tersimpan di akun Anda. Hanya Anda yang bisa melihatnya.",
+    "empty": "Belum ada riwayat",
+    "emptyDesc": "Hasil deteksi tersimpan otomatis selama Anda masuk.",
+    "emptyCta": "Mulai deteksi",
+    "limitNote": "Menampilkan {shown} hasil terbaru dari {total}.",
+    "urgentMark": "Kategori berisiko",
+    "back": "Kembali ke riwayat",
+    "detailTitle": "Detail deteksi",
+    "photoAlt": "Foto kulit yang dianalisis",
+    "model": "Versi model",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus hasil ini?",
+    "deleteDesc": "Foto dan hasil deteksi akan dihapus permanen dan tidak bisa dikembalikan.",
+    "cancel": "Batal",
+    "deleting": "Menghapus…",
+    "deleteError": "Gagal menghapus. Coba lagi."
   }
 }

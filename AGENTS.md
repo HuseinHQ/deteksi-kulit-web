@@ -131,15 +131,17 @@ src/
     dictionaries/id.json, en.json # semua teks UI; bentuk kedua file harus identik
     detect/page.tsx             # halaman deteksi (sudah ada)
     detect/detect-form.tsx      # client: dropzone, resize, panggil action, tampilkan hasil
-    detect/actions.ts           # Server Action: validasi → predict (+ simpan jika login, nanti)
+    detect/actions.ts           # Server Action: validasi → predict → simpan ke Storage + tabel jika login
     login/page.tsx, register/page.tsx # tipis, memanggil auth/auth-page.tsx
     auth/actions.ts, auth/auth-form.tsx, auth/auth-page.tsx # signIn/signUp/signOut + form + kerangka halaman
-    history/page.tsx            # daftar riwayat (wajib login)
-    history/[id]/page.tsx       # detail
+    history/page.tsx            # daftar riwayat (wajib login, 60 terbaru, signed URL 1 jam)
+    history/[id]/page.tsx       # detail + history/[id]/delete-button.tsx (AlertDialog)
+    history/actions.ts          # deleteDiagnosis: hapus foto dulu, lalu baris
+    history/format.ts           # formatDate (WIB), SIGNED_URL_TTL
   components/ui/                # shadcn (generated)
   components/site-shell.tsx     # SiteHeader, SiteFooter, Logo (dirender di layout)
   components/header-controls.tsx # client: ThemeToggle, LanguageSwitch
-  components/prediction-result.tsx # tampilan top-k (dipakai landing & detect)
+  components/prediction-result.tsx # PredictionResult (top-k), ResultAlerts (urgent/kurang yakin), pct, LOW_CONFIDENCE
   lib/
     utils.ts                    # cn()
     supabase/server.ts           # createClient() server + supabaseEnv(). client.ts baru dibuat jika ada komponen client yang butuh
@@ -154,7 +156,8 @@ Letakkan kode di dekat route yang memakainya. Pindahkan ke `lib/`/`components/` 
 `POST {INFERENCE_API_URL}/predict?top_k=3`, multipart `file`, maks 10 MB.
 ```json
 { "prediksi": "Eczema", "confidence": 0.8123,
-  "top_k": [{ "kelas": "Eczema", "probabilitas": 0.8123 }, ...] }
+  "top_k": [{ "kelas": "Eczema", "probabilitas": 0.8123 }, ...],
+  "model_version": "model_kulit_xception_v4.keras" }
 ```
 Error: `400` bukan gambar, `413` > 10 MB. `GET /` → `{status, model}` (nama file model).
 - Nama kelas = string persis dari `model/class_names.txt` (23 kelas, bahasa Inggris). Label tampilan diambil dari `src/lib/diseases.ts`. **Jangan** ubah string kelas yang disimpan di DB.
@@ -207,14 +210,14 @@ Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika
 
 1. ~~**Fondasi**~~ (selesai: route `[lang]`, kamus, `proxy.ts` + refresh sesi Supabase, next-themes, Playwright, migrasi `diagnoses` + bucket). `database.types.ts` masih ditulis manual sampai `bun run db:types` dijalankan.
 2. ~~**Deteksi tamu**~~ (selesai: `/[lang]/detect`, peringatan confidence < 50% & kategori `urgent` di top-3).
-3. **Auth**: register/login/logout (email + password). Kode selesai, header menampilkan Masuk / nama + Keluar. Tanpa route konfirmasi email: "Confirm email" dimatikan di dashboard Supabase.
-4. **Riwayat**: simpan hasil saat login, halaman list + detail + hapus.
+3. ~~**Auth**~~ (selesai: register/login/logout email + password; header Masuk / Riwayat + nama + Keluar). Tanpa route konfirmasi email: "Confirm email" dimatikan di dashboard Supabase.
+4. ~~**Riwayat**~~ (selesai: simpan saat login, list + detail + hapus, tes `e2e/history.spec.ts`).
 5. ~~**Landing page**~~ (selesai: `src/app/[lang]/page.tsx`; CTA mengarah ke `/[lang]/detect` yang belum ada).
 6. Deploy (Vercel + HF Spaces).
 
 ## Belum diputuskan / TODO
 
-- [ ] **FastAPI** (repo Python): tambah cek header `X-API-Key`, dan sertakan `model_version` di respons `/predict`.
+- [ ] **FastAPI** (repo Python): tambah cek header `X-API-Key`. (`model_version` di respons `/predict` sudah ada.)
 - [x] Ambang *confidence* rendah: **< 0.5** → peringatan "model kurang yakin" (`LOW_CONFIDENCE` di `detect-form.tsx`).
 - [ ] Isi deskripsi & saran untuk 23 kelas (`diseases.ts`): sumber referensinya dari mana?
 - [ ] Validasi "ini bukan foto kulit" (model tetap akan memberi salah satu dari 23 kelas untuk gambar apa pun).

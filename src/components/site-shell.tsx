@@ -1,4 +1,4 @@
-import { LogOutIcon } from "lucide-react";
+import { HistoryIcon, LogOutIcon } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/[lang]/auth/actions";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
@@ -67,6 +67,16 @@ export function SiteHeader({
         <div className="ml-auto flex items-center gap-1">
           <LanguageSwitch lang={lang} label={t.nav.switchLanguage} />
           <ThemeToggle label={t.nav.theme} />
+          {userName && (
+            <Link
+              href={`/${lang}/history`}
+              aria-label={t.nav.history}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              <HistoryIcon data-icon="inline-start" />
+              <span className="hidden sm:inline">{t.nav.history}</span>
+            </Link>
+          )}
           {userName ? (
             <form
               action={signOut.bind(null, lang)}

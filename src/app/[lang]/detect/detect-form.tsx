@@ -1,26 +1,25 @@
 "use client";
 
 import {
+  CheckIcon,
   ImageUpIcon,
   Loader2Icon,
   RotateCcwIcon,
-  StethoscopeIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useActionState, useEffect, useEffectEvent, useState } from "react";
 import type { Dictionary, Locale } from "@/app/[lang]/dictionaries";
-import { PredictionResult } from "@/components/prediction-result";
+import { PredictionResult, ResultAlerts } from "@/components/prediction-result";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DISEASES } from "@/lib/diseases";
 import type { InferenceError } from "@/lib/inference";
 import { cn } from "@/lib/utils";
 import { detect } from "./actions";
 
 const MAX_UPLOAD = 10 * 1024 * 1024;
 const MAX_SIDE = 1024; // model hanya butuh 299×299
-const LOW_CONFIDENCE = 0.5;
 
 /** Perkecil & ubah ke JPEG. createImageBitmap juga menerapkan rotasi EXIF foto HP. */
 async function shrink(file: File): Promise<Blob> {
@@ -125,7 +124,8 @@ export function DetectForm({
 
   const error =
     localError ?? (!stale && state.status === "error" ? state.error : null);
-  const result = !stale && state.status === "done" ? state.result : null;
+  const done = !stale && state.status === "done" ? state : null;
+  const result = done?.result ?? null;
 
   return (
     <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
@@ -257,25 +257,12 @@ export function DetectForm({
             </h2>
             <PredictionResult topK={result.top_k} lang={lang} labels={t} />
 
-            <div className="mt-8 space-y-3">
-              {result.top_k.some((r) => DISEASES[r.kelas]?.urgent) && (
-                <Alert variant="destructive">
-                  <StethoscopeIcon />
-                  <AlertTitle>{t.urgentTitle}</AlertTitle>
-                  <AlertDescription>{t.urgentDesc}</AlertDescription>
-                </Alert>
-              )}
-              {result.confidence < LOW_CONFIDENCE && (
-                <Alert>
-                  <TriangleAlertIcon />
-                  <AlertTitle>{t.lowConfidenceTitle}</AlertTitle>
-                  <AlertDescription>{t.lowConfidenceDesc}</AlertDescription>
-                </Alert>
-              )}
+            <div className="mt-8">
+              <ResultAlerts topK={result.top_k} labels={t} />
             </div>
 
-            <div className="mt-8 flex items-center justify-between gap-4 border-t pt-5 text-sm text-muted-foreground">
-              <p>{t.notSaved}</p>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-5 text-sm text-muted-foreground">
+              <SaveStatus saved={done?.saved} lang={lang} t={t} />
               <Button variant="outline" onClick={reset}>
                 <RotateCcwIcon data-icon="inline-start" />
                 {t.retry}
@@ -290,5 +277,42 @@ export function DetectForm({
         )}
       </section>
     </div>
+  );
+}
+
+function SaveStatus({
+  saved,
+  lang,
+  t,
+}: {
+  saved: string | undefined;
+  lang: Locale;
+  t: Dictionary["detect"];
+}) {
+  const link = "font-medium text-foreground underline-offset-4 hover:underline";
+  if (saved === "guest")
+    return (
+      <p>
+        {t.notSaved}{" "}
+        <Link href={`/${lang}/login`} className={link}>
+          {t.loginToSave}
+        </Link>
+      </p>
+    );
+  if (saved === "failed" || !saved)
+    return (
+      <p className="flex items-center gap-2 text-destructive">
+        <TriangleAlertIcon aria-hidden className="size-4" />
+        {t.saveFailed}
+      </p>
+    );
+  return (
+    <p className="flex items-center gap-2">
+      <CheckIcon aria-hidden className="size-4 text-primary" />
+      {t.saved}{" "}
+      <Link href={`/${lang}/history/${saved}`} className={link}>
+        {t.viewSaved}
+      </Link>
+    </p>
   );
 }

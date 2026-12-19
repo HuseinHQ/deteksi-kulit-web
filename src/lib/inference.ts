@@ -7,6 +7,7 @@ const PredictResponse = z.object({
   top_k: z
     .array(z.object({ kelas: z.string(), probabilitas: z.number() }))
     .min(1),
+  model_version: z.string().min(1), // nama file model, mis. model_kulit_xception_v4.keras
 });
 
 export type Prediction = z.infer<typeof PredictResponse>;
