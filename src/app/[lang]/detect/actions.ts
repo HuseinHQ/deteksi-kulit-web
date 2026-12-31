@@ -39,10 +39,14 @@ export async function detect(
   return { status: "done", result: res.data, saved };
 }
 
-/** IP pengunjung. Vercel menimpa x-forwarded-for, jadi tidak bisa dipalsukan dari browser. */
+/**
+ * IP pengunjung = entri terakhir x-forwarded-for, yang ditulis proxy di depan web.
+ * Entri sebelumnya bisa dipalsukan: Cloudflare Tunnel menambahkan IP asli di belakang
+ * header kiriman browser. (Vercel menimpa header ini, jadi isinya hanya satu entri.)
+ */
 async function clientIp() {
   const forwarded = (await headers()).get("x-forwarded-for");
-  return forwarded?.split(",")[0].trim() || "unknown";
+  return forwarded?.split(",").at(-1)?.trim() || "unknown";
 }
 
 /** Upload foto ke bucket privat lalu catat barisnya. Hasil tetap ditampilkan walau gagal. */

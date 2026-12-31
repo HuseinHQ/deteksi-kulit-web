@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "demo": "./demo.sh",
     "lint": "biome check",
     "format": "biome format --write",
     "db:types": "supabase gen types typescript --remote > src/lib/supabase/database.types.ts"

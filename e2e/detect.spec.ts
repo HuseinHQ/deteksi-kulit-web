@@ -24,7 +24,7 @@ test("tamu bisa mendeteksi dari foto", async ({ page }) => {
   await page.locator("#photo").setInputFiles("e2e/fixtures/skin.jpg");
   await page.getByRole("button", { name: "Analisis foto" }).click();
 
-  // Timeout panjang: inferensi CPU / HF Spaces yang sedang tidur.
+  // Timeout panjang: inferensi CPU, model bisa baru dimuat.
   await expect(
     page.getByText("Kemungkinan teratas", { exact: true }),
   ).toBeVisible({ timeout: 90_000 });
@@ -67,9 +67,13 @@ test("gambar bisa ditempel dengan Ctrl+V", async ({ page }) => {
 
 test("tamu dibatasi 10 deteksi per jam", async ({ page }) => {
   test.setTimeout(120_000);
-  await asNewGuest(page);
+  const ip = crypto.randomUUID();
   await page.goto("/id/detect");
   const analyze = async () => {
+    // Entri pertama = IP palsu kiriman browser; tidak boleh memberi kuota baru.
+    await page.setExtraHTTPHeaders({
+      "x-forwarded-for": `${crypto.randomUUID()}, ${ip}`,
+    });
     await page.locator("#photo").setInputFiles("e2e/fixtures/skin.jpg");
     await page.getByRole("button", { name: "Analisis foto" }).click();
   };

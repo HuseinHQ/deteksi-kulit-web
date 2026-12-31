@@ -62,7 +62,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 | Inferensi | FastAPI terpisah (repo `../skripsi-deteksi-penyakit-kulit/server`) | Model Python/TensorFlow |
 | Pola arsitektur | **Next.js sebagai BFF**: browser → Server Action → FastAPI → simpan ke Supabase | FastAPI tetap stateless, URL & key tidak terlihat publik |
 | i18n | **Indonesia (default `id`) + Inggris (`en`)**, sub-path `/[lang]/...`, kamus JSON bawaan (pola resmi di `node_modules/next/dist/docs/app/guides/internationalization.md`), **tanpa library i18n** | Dua bahasa saja, kamus sederhana sudah cukup |
-| Deploy | Next.js → **Vercel**; FastAPI → **Hugging Face Spaces** (Docker, CPU) | Model 96 MB + TF butuh RAM ~1–2 GB, tidak muat di serverless |
+| Deploy | **Sementara: laptop + Cloudflare Quick Tunnel** (`bun run demo`), gratis. Hanya web yang dibuka ke internet, FastAPI tetap di localhost | Pemilik proyek belum mau membayar hosting. Model 262 MB + TF butuh RAM ±1,1 GB, tidak muat di Vercel; Docker Space di Hugging Face butuh paket PRO. Jika nanti perlu selalu online: Vercel + Google Cloud Run (`server/deploy.sh PROJECT_ID` di repo Python, belum pernah dijalankan) |
 | Admin / role | **Tidak ada di MVP** | Ditunda |
 
 ## Library (yang dipakai & yang sengaja TIDAK dipakai)
@@ -91,7 +91,7 @@ Aturan: tambah dependency hanya jika fitur bawaan React/Next/browser tidak cukup
 Testing:
 - Playwright menguji alur utama: landing → deteksi tamu → hasil; register → login → deteksi → muncul di riwayat → hapus; ganti bahasa. Hasil tes bisa dipakai di bab pengujian skripsi (black-box).
 - `e2e/auth.spec.ts` membuat akun sungguhan di project Supabase (email `e2e-<timestamp>@...`). Syarat: "Confirm email" mati (cek: `GET {SUPABASE_URL}/auth/v1/settings` → `mailer_autoconfirm: true`), agar tidak ada email terkirim ke alamat palsu. Hapus akun tes berkala: `delete from auth.users where email like 'e2e-%'`.
-- E2E memakai FastAPI lokal (`INFERENCE_API_URL=http://localhost:8000`) dan gambar sintetis `e2e/fixtures/skin.jpg` (bukan citra DermNet, jangan commit citra dataset). Jangan menguji terhadap HF Spaces (cold start membuat tes flaky).
+- E2E memakai FastAPI lokal (`INFERENCE_API_URL=http://localhost:8000`) dan gambar sintetis `e2e/fixtures/skin.jpg` (bukan citra DermNet, jangan commit citra dataset). Jangan menguji lewat tunnel atau server online (tes jadi flaky).
 - Menjalankan: (1) FastAPI: `cd ../skripsi-deteksi-penyakit-kulit && CUDA_VISIBLE_DEVICES= python3 -m uvicorn --app-dir server main:app --port 8000 --env-file .env`; (2) `bunx playwright test` (otomatis menjalankan `bun dev`, atau set `BASE_URL` untuk server yang sudah jalan). Sekali saja di mesin baru: `bunx playwright install chromium --only-shell` + `sudo bunx playwright install-deps chromium`.
 
 ## Arsitektur
@@ -165,7 +165,7 @@ Header: `X-API-Key` (wajib, server FastAPI menolak menyala tanpa env `INFERENCE_
 Kuota tamu: 10 deteksi berhasil per IP per jam (`BATAS_TAMU`, `JENDELA_DETIK` di `server/main.py`), fixed window di memori satu proses. Jangan jalankan uvicorn dengan `--workers` > 1.
 Error: `400` bukan gambar, `401` API key salah, `413` > 10 MB, `429` kuota tamu habis. `GET /` → `{status, model}` (nama file model).
 - Nama kelas = string persis dari `model/class_names.txt` (23 kelas, bahasa Inggris). Label tampilan diambil dari `src/lib/diseases.ts`. **Jangan** ubah string kelas yang disimpan di DB.
-- HF Spaces bisa *sleep*: request pertama bisa lambat (puluhan detik). UI wajib punya loading state dan pesan error/timeout yang jelas.
+- Request pertama bisa lambat (model baru dimuat, atau cold start jika nanti di Cloud Run). UI wajib punya loading state dan pesan error/timeout yang jelas. FastAPI hanya boleh satu proses/instance karena kuota tamu dihitung di memori.
 
 ## Skema data (Supabase)
 
@@ -207,7 +207,7 @@ INFERENCE_API_KEY=                      # server-only, wajib; nilainya sama deng
 
 ## Perintah
 
-`bun dev` · `bun run build` · `bun run lint` · `bun run format` · `bunx --bun shadcn@latest add <komponen>` · `bun test` · `bunx playwright test`
+`bun dev` · `bun run build` · `bun run demo` · `bun run lint` · `bun run format` · `bunx --bun shadcn@latest add <komponen>` · `bun test` · `bunx playwright test`
 Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika alur utama berubah, tes Playwright terkait juga harus lulus.
 
 ## Roadmap
@@ -217,13 +217,12 @@ Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika
 3. ~~**Auth**~~ (selesai: register/login/logout email + password; header Masuk / Riwayat + nama + Keluar). Tanpa route konfirmasi email: "Confirm email" dimatikan di dashboard Supabase.
 4. ~~**Riwayat**~~ (selesai: simpan saat login, list + detail + hapus, tes `e2e/history.spec.ts`).
 5. ~~**Landing page**~~ (selesai: `src/app/[lang]/page.tsx`; CTA mengarah ke `/[lang]/detect` yang belum ada).
-6. Deploy (Vercel + HF Spaces).
+6. Online: sementara `bun run demo`; deploy permanen ditunda.
 
 ## Belum diputuskan / TODO
 
 - [x] **FastAPI** (repo Python): cek header `X-API-Key` dan `model_version` di respons `/predict`.
 - [x] Ambang *confidence* rendah: **< 0.5** → peringatan "model kurang yakin" (`LOW_CONFIDENCE` di `detect-form.tsx`).
-- [ ] Hosting FastAPI: Docker Space di Hugging Face sekarang butuh paket PRO untuk dibuat. Pilih HF PRO, Google Cloud Run, atau lokal + tunnel. `Dockerfile` di repo Python bisa dipakai di HF maupun Cloud Run (port dari env `PORT`, default 7860). Model v4 berukuran 262 MB, RAM server puncak ±1,1 GB.
 - [ ] Isi deskripsi & saran untuk 23 kelas (`diseases.ts`): sumber referensinya dari mana?
 - [ ] Validasi "ini bukan foto kulit" (model tetap akan memberi salah satu dari 23 kelas untuk gambar apa pun).
 - [ ] Login via Google (OAuth)? Belum masuk MVP.
