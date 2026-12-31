@@ -130,7 +130,8 @@
         "label": "Aplikasi web",
         "value": "Next.js"
       }
-    ]
+    ],
+    "evaluation": "Lihat evaluasi model"
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -166,7 +167,8 @@
   "disclaimer": "Hasil deteksi bukan diagnosis medis dan tidak menggantikan pemeriksaan oleh dokter. Jika keluhan berlanjut, memburuk, atau membuat Anda khawatir, segera periksakan ke tenaga kesehatan.",
   "footer": {
     "tagline": "Sistem deteksi penyakit kulit berbasis citra.",
-    "note": "Proyek penelitian skripsi"
+    "note": "Proyek penelitian skripsi",
+    "evaluation": "Evaluasi model"
   },
   "detect": {
     "title": "Deteksi — Deteksi Penyakit Kulit",
@@ -292,5 +294,68 @@
     "cancel": "Batal",
     "deleting": "Menghapus…",
     "deleteError": "Gagal menghapus. Coba lagi."
+  },
+  "evaluation": {
+    "title": "Evaluasi Model — Deteksi Kulit",
+    "eyebrow": "Evaluasi model",
+    "heading": "Seberapa sering model ini benar?",
+    "description": "Model diuji dengan {total} foto DermNet yang tidak dipakai saat pelatihan. Halaman ini menampilkan hasilnya apa adanya, termasuk penyakit yang masih sering keliru.",
+    "stats": {
+      "top3": {
+        "label": "Akurasi top-3",
+        "desc": "Jawaban yang benar ada di antara tiga kemungkinan yang ditampilkan."
+      },
+      "top1": {
+        "label": "Akurasi",
+        "desc": "Kemungkinan teratas langsung benar. Tebakan acak hanya {chance}."
+      },
+      "f1": {
+        "label": "F1-score",
+        "desc": "Gabungan precision dan recall, rata-rata berbobot jumlah foto."
+      },
+      "total": {
+        "label": "Foto uji",
+        "desc": "Tersebar di 23 kategori penyakit kulit."
+      }
+    },
+    "confidence": {
+      "title": "Persentase keyakinan ada artinya",
+      "desc": "Akurasi jauh lebih tinggi saat model yakin. Karena itu halaman deteksi memberi peringatan jika keyakinannya di bawah 50%.",
+      "sure": "Keyakinan 50% atau lebih",
+      "unsure": "Keyakinan di bawah 50%",
+      "count": "({n} foto)"
+    },
+    "perClass": {
+      "title": "Hasil per penyakit",
+      "desc": "Recall: dari semua foto penyakit itu, berapa yang dikenali. Precision: dari semua tebakan penyakit itu, berapa yang benar. Diurutkan dari recall tertinggi.",
+      "disease": "Penyakit",
+      "recall": "Recall",
+      "precision": "Precision",
+      "support": "Foto",
+      "urgentNote": "Kategori berisiko juga bisa terlewat. Hanya {melanoma} foto kategori melanoma yang dikenali sebagai kemungkinan teratas, jadi hasil lain tidak berarti aman."
+    },
+    "confusion": {
+      "title": "Kekeliruan tersering",
+      "desc": "Penyakit sebenarnya di kiri, tebakan model di kanan, beserta bagian fotonya yang keliru.",
+      "guessedAs": "ditebak sebagai"
+    },
+    "matrix": {
+      "title": "Confusion matrix",
+      "desc": "Setiap baris adalah penyakit sebenarnya, setiap kolom tebakan model dengan nomor yang sama. Angka di kotak adalah jumlah foto. Diagonal yang pekat berarti banyak tebakan benar.",
+      "axes": "Sebenarnya ↓ Tebakan →",
+      "cell": "Sebenarnya: {actual}\nTebakan: {guess}\n{count} foto ({share})",
+      "legend": "dari foto di baris itu"
+    },
+    "method": {
+      "title": "Cara pengujian",
+      "desc": "Hal yang perlu diketahui sebelum membandingkan angka ini dengan penelitian lain.",
+      "items": [
+        "Data DermNet dibagi 80/10/10: {train} foto latih (termasuk hasil rotasi), {val} foto validasi, dan {test} foto uji.",
+        "Foto yang sama beserta versi rotasinya selalu masuk ke bagian yang sama, dan foto uji tidak berisi hasil rotasi atau duplikat.",
+        "Foto uji adalah foto klinis dari DermNet. Akurasi untuk foto dari HP belum diuji dan bisa lebih rendah.",
+        "Model selalu memilih salah satu dari 23 kategori, termasuk untuk kulit sehat atau foto yang bukan kulit."
+      ],
+      "model": "Model"
+    }
   }
 }

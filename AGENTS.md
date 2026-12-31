@@ -134,6 +134,9 @@ src/
     detect/detect-form.tsx      # client: dropzone, potong + resize, panggil action, tampilkan hasil, panduan foto
     detect/crop-editor.tsx      # client: bingkai potong; area = pecahan 0..1 dari foto
     detect/actions.ts           # Server Action: validasi → predict → simpan ke Storage + tabel jika login
+    evaluation/page.tsx         # evaluasi model: metrik, tabel per penyakit, confusion matrix (server component)
+    evaluation/metrics.ts       # precision/recall/F1 dihitung dari confusion matrix
+    evaluation/report.json      # data dari model/evaluate_model.py (repo Python); perbarui jika model diganti
     login/page.tsx, register/page.tsx # tipis, memanggil auth/auth-page.tsx
     auth/actions.ts, auth/auth-form.tsx, auth/auth-page.tsx # signIn/signUp/signOut + form + kerangka halaman
     history/page.tsx            # daftar riwayat (wajib login, 60 terbaru, signed URL 1 jam)
@@ -227,4 +230,5 @@ Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika
 - [ ] Validasi "ini bukan foto kulit" (model tetap akan memberi salah satu dari 23 kelas untuk gambar apa pun).
 - [ ] Login via Google (OAuth)? Belum masuk MVP.
 - [x] Rate limit deteksi tamu: 10 per IP per jam, di FastAPI. Pengguna login belum dibatasi.
-- [ ] Fitur pasca-MVP: halaman evaluasi model (dari `reports/`), halaman ensiklopedia penyakit, admin dashboard.
+- [x] Halaman evaluasi model (`/[lang]/evaluation`, link di section Tentang + footer).
+- [ ] Fitur pasca-MVP: halaman ensiklopedia penyakit, admin dashboard.

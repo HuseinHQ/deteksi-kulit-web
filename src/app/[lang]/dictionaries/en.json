@@ -130,7 +130,8 @@
         "label": "Web app",
         "value": "Next.js"
       }
-    ]
+    ],
+    "evaluation": "See the model evaluation"
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -166,7 +167,8 @@
   "disclaimer": "Detection results are not a medical diagnosis and do not replace an examination by a doctor. If symptoms persist, get worse, or worry you, see a healthcare professional promptly.",
   "footer": {
     "tagline": "Image-based skin disease detection system.",
-    "note": "Undergraduate thesis project"
+    "note": "Undergraduate thesis project",
+    "evaluation": "Model evaluation"
   },
   "detect": {
     "title": "Detect — Skin Disease Detection",
@@ -292,5 +294,68 @@
     "cancel": "Cancel",
     "deleting": "Deleting…",
     "deleteError": "Couldn't delete. Please try again."
+  },
+  "evaluation": {
+    "title": "Model Evaluation — Deteksi Kulit",
+    "eyebrow": "Model evaluation",
+    "heading": "How often is the model right?",
+    "description": "The model was tested on {total} DermNet photos that were not used in training. This page shows the results as they are, including the diseases it still often gets wrong.",
+    "stats": {
+      "top3": {
+        "label": "Top-3 accuracy",
+        "desc": "The correct answer is among the three possibilities shown."
+      },
+      "top1": {
+        "label": "Accuracy",
+        "desc": "The top possibility is correct. Random guessing gets only {chance}."
+      },
+      "f1": {
+        "label": "F1 score",
+        "desc": "Combines precision and recall, averaged by number of photos."
+      },
+      "total": {
+        "label": "Test photos",
+        "desc": "Spread across 23 skin disease categories."
+      }
+    },
+    "confidence": {
+      "title": "The confidence percentage means something",
+      "desc": "Accuracy is much higher when the model is confident. That is why the detection page shows a warning when confidence is below 50%.",
+      "sure": "Confidence of 50% or more",
+      "unsure": "Confidence below 50%",
+      "count": "({n} photos)"
+    },
+    "perClass": {
+      "title": "Results by disease",
+      "desc": "Recall: of all photos of that disease, how many were recognized. Precision: of all guesses of that disease, how many were right. Sorted by highest recall.",
+      "disease": "Disease",
+      "recall": "Recall",
+      "precision": "Precision",
+      "support": "Photos",
+      "urgentNote": "High-risk categories can be missed too. Only {melanoma} of photos in the melanoma category were recognized as the top possibility, so a different result does not mean it is safe."
+    },
+    "confusion": {
+      "title": "Most common mistakes",
+      "desc": "The actual disease is on the left and the model's guess on the right, with the share of photos it got wrong.",
+      "guessedAs": "guessed as"
+    },
+    "matrix": {
+      "title": "Confusion matrix",
+      "desc": "Each row is the actual disease and each column is the model's guess, using the same numbers. The number in a cell is the photo count. A strongly colored diagonal means many correct guesses.",
+      "axes": "Actual ↓ Guess →",
+      "cell": "Actual: {actual}\nGuess: {guess}\n{count} photos ({share})",
+      "legend": "of the photos in that row"
+    },
+    "method": {
+      "title": "How it was tested",
+      "desc": "What to know before comparing these numbers with other research.",
+      "items": [
+        "The DermNet data was split 80/10/10: {train} training photos (including rotated copies), {val} validation photos, and {test} test photos.",
+        "A photo and its rotated copies always stay in the same part, and the test photos contain no rotated copies or duplicates.",
+        "The test photos are clinical photos from DermNet. Accuracy on phone photos has not been tested and may be lower.",
+        "The model always picks one of the 23 categories, even for healthy skin or photos that are not of skin."
+      ],
+      "model": "Model"
+    }
   }
 }

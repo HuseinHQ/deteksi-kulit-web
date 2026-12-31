@@ -241,6 +241,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </div>
               ))}
             </dl>
+            <Link
+              href={`/${lang}/evaluation`}
+              className={buttonVariants({
+                variant: "outline",
+                className: "mt-6",
+              })}
+            >
+              {t.about.evaluation}
+              <ArrowRightIcon data-icon="inline-end" />
+            </Link>
           </div>
         </div>
       </section>

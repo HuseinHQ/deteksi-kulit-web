@@ -118,7 +118,7 @@ export function SiteHeader({
   );
 }
 
-export function SiteFooter({ t }: { t: Dictionary }) {
+export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
@@ -127,6 +127,12 @@ export function SiteFooter({ t }: { t: Dictionary }) {
           <span className="font-medium text-foreground">{t.brand}</span>
           <span className="hidden sm:inline">· {t.footer.tagline}</span>
         </div>
+        <Link
+          href={`/${lang}/evaluation`}
+          className="transition-colors hover:text-foreground sm:ml-auto"
+        >
+          {t.footer.evaluation}
+        </Link>
         <p>
           © {new Date().getFullYear()} · {t.footer.note}
         </p>

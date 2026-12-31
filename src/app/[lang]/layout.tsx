@@ -70,7 +70,7 @@ export default async function RootLayout({
         >
           <SiteHeader lang={lang} t={t} userName={userName} />
           {children}
-          <SiteFooter t={t} />
+          <SiteFooter lang={lang} t={t} />
         </ThemeProvider>
       </body>
     </html>
