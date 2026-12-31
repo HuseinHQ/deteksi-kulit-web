@@ -200,12 +200,15 @@
     "errors": {
       "invalid_image": "File tidak bisa dibaca sebagai gambar. Gunakan foto JPG, PNG, atau WebP.",
       "too_large": "Ukuran foto melebihi 10 MB.",
-      "unavailable": "Server analisis sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi."
+      "unavailable": "Server analisis sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi.",
+      "guest_limit": "Anda sudah mencapai batas percobaan untuk tamu. Masuk untuk melanjutkan, atau coba lagi paling lama 1 jam lagi."
     },
     "saved": "Tersimpan ke riwayat.",
     "viewSaved": "Lihat detail",
     "saveFailed": "Hasil tidak berhasil disimpan ke riwayat.",
-    "loginToSave": "Masuk untuk menyimpan"
+    "loginToSave": "Masuk untuk menyimpan",
+    "guestLimitTitle": "Kuota tamu habis",
+    "guestLimitLogin": "Masuk atau daftar gratis"
   },
   "auth": {
     "login": {

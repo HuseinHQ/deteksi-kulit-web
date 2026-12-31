@@ -247,8 +247,15 @@ export function DetectForm({
         ) : error ? (
           <Alert variant="destructive">
             <TriangleAlertIcon />
-            <AlertTitle>{t.errorTitle}</AlertTitle>
-            <AlertDescription>{t.errors[error]}</AlertDescription>
+            <AlertTitle>
+              {error === "guest_limit" ? t.guestLimitTitle : t.errorTitle}
+            </AlertTitle>
+            <AlertDescription>
+              {t.errors[error]}{" "}
+              {error === "guest_limit" && (
+                <Link href={`/${lang}/login`}>{t.guestLimitLogin}</Link>
+              )}
+            </AlertDescription>
           </Alert>
         ) : result ? (
           <div>

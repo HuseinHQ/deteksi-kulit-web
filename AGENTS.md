@@ -91,7 +91,7 @@ Testing:
 - Playwright menguji alur utama: landing → deteksi tamu → hasil; register → login → deteksi → muncul di riwayat → hapus; ganti bahasa. Hasil tes bisa dipakai di bab pengujian skripsi (black-box).
 - `e2e/auth.spec.ts` membuat akun sungguhan di project Supabase (email `e2e-<timestamp>@...`). Syarat: "Confirm email" mati (cek: `GET {SUPABASE_URL}/auth/v1/settings` → `mailer_autoconfirm: true`), agar tidak ada email terkirim ke alamat palsu. Hapus akun tes berkala: `delete from auth.users where email like 'e2e-%'`.
 - E2E memakai FastAPI lokal (`INFERENCE_API_URL=http://localhost:8000`) dan gambar sintetis `e2e/fixtures/skin.jpg` (bukan citra DermNet, jangan commit citra dataset). Jangan menguji terhadap HF Spaces (cold start membuat tes flaky).
-- Menjalankan: (1) FastAPI: `cd ../skripsi-deteksi-penyakit-kulit && CUDA_VISIBLE_DEVICES= python3 -m uvicorn --app-dir server main:app --port 8000`; (2) `bunx playwright test` (otomatis menjalankan `bun dev`, atau set `BASE_URL` untuk server yang sudah jalan). Sekali saja di mesin baru: `bunx playwright install chromium --only-shell` + `sudo bunx playwright install-deps chromium`.
+- Menjalankan: (1) FastAPI: `cd ../skripsi-deteksi-penyakit-kulit && CUDA_VISIBLE_DEVICES= python3 -m uvicorn --app-dir server main:app --port 8000 --env-file .env`; (2) `bunx playwright test` (otomatis menjalankan `bun dev`, atau set `BASE_URL` untuk server yang sudah jalan). Sekali saja di mesin baru: `bunx playwright install chromium --only-shell` + `sudo bunx playwright install-deps chromium`.
 
 ## Arsitektur
 
@@ -159,7 +159,9 @@ Letakkan kode di dekat route yang memakainya. Pindahkan ke `lib/`/`components/` 
   "top_k": [{ "kelas": "Eczema", "probabilitas": 0.8123 }, ...],
   "model_version": "model_kulit_xception_v4.keras" }
 ```
-Error: `400` bukan gambar, `413` > 10 MB. `GET /` → `{status, model}` (nama file model).
+Header: `X-API-Key` (wajib, server FastAPI menolak menyala tanpa env `INFERENCE_API_KEY`), `X-Guest-IP` (hanya untuk tamu; tanpa header ini tidak ada batas).
+Kuota tamu: 10 deteksi berhasil per IP per jam (`BATAS_TAMU`, `JENDELA_DETIK` di `server/main.py`), fixed window di memori satu proses. Jangan jalankan uvicorn dengan `--workers` > 1.
+Error: `400` bukan gambar, `401` API key salah, `413` > 10 MB, `429` kuota tamu habis. `GET /` → `{status, model}` (nama file model).
 - Nama kelas = string persis dari `model/class_names.txt` (23 kelas, bahasa Inggris). Label tampilan diambil dari `src/lib/diseases.ts`. **Jangan** ubah string kelas yang disimpan di DB.
 - HF Spaces bisa *sleep*: request pertama bisa lambat (puluhan detik). UI wajib punya loading state dan pesan error/timeout yang jelas.
 
@@ -191,7 +193,7 @@ alter table public.diagnoses enable row level security;
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # anon/publishable key
 INFERENCE_API_URL=                      # server-only, tanpa NEXT_PUBLIC_
-INFERENCE_API_KEY=                      # server-only
+INFERENCE_API_KEY=                      # server-only, wajib; nilainya sama dengan INFERENCE_API_KEY di .env repo Python
 ```
 
 ## UX & aspek medis (wajib)
@@ -217,10 +219,10 @@ Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika
 
 ## Belum diputuskan / TODO
 
-- [ ] **FastAPI** (repo Python): tambah cek header `X-API-Key`. (`model_version` di respons `/predict` sudah ada.)
+- [x] **FastAPI** (repo Python): cek header `X-API-Key` dan `model_version` di respons `/predict`.
 - [x] Ambang *confidence* rendah: **< 0.5** → peringatan "model kurang yakin" (`LOW_CONFIDENCE` di `detect-form.tsx`).
 - [ ] Isi deskripsi & saran untuk 23 kelas (`diseases.ts`): sumber referensinya dari mana?
 - [ ] Validasi "ini bukan foto kulit" (model tetap akan memberi salah satu dari 23 kelas untuk gambar apa pun).
 - [ ] Login via Google (OAuth)? Belum masuk MVP.
-- [ ] Rate limit deteksi tamu (siapa pun bisa memanggil Server Action berulang-ulang ke FastAPI). Untuk MVP dibiarkan, tambahkan sebelum deploy publik.
+- [x] Rate limit deteksi tamu: 10 per IP per jam, di FastAPI. Pengguna login belum dibatasi.
 - [ ] Fitur pasca-MVP: halaman evaluasi model (dari `reports/`), halaman ensiklopedia penyakit, admin dashboard.

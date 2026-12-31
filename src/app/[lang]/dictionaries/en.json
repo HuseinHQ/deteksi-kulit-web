@@ -200,12 +200,15 @@
     "errors": {
       "invalid_image": "The file could not be read as an image. Use a JPG, PNG, or WebP photo.",
       "too_large": "The photo is larger than 10 MB.",
-      "unavailable": "The analysis server cannot be reached right now. Please try again shortly."
+      "unavailable": "The analysis server cannot be reached right now. Please try again shortly.",
+      "guest_limit": "You've reached the limit for guests. Sign in to continue, or try again within an hour."
     },
     "saved": "Saved to your history.",
     "viewSaved": "View details",
     "saveFailed": "The result couldn't be saved to your history.",
-    "loginToSave": "Sign in to save"
+    "loginToSave": "Sign in to save",
+    "guestLimitTitle": "Guest limit reached",
+    "guestLimitLogin": "Sign in or register for free"
   },
   "auth": {
     "login": {

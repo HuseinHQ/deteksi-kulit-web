@@ -11,16 +11,28 @@ const PredictResponse = z.object({
 });
 
 export type Prediction = z.infer<typeof PredictResponse>;
-export type InferenceError = "invalid_image" | "too_large" | "unavailable";
+export type InferenceError =
+  | "invalid_image"
+  | "too_large"
+  | "guest_limit"
+  | "unavailable";
 
-/** Kirim gambar ke server inferensi. Hanya dipanggil dari server. */
+/**
+ * Kirim gambar ke server inferensi. Hanya dipanggil dari server.
+ * guestIp: isi untuk tamu (FastAPI menghitung kuota per IP), null jika sudah login.
+ */
 export async function predict(
   image: Blob,
+  guestIp: string | null,
 ): Promise<
   { ok: true; data: Prediction } | { ok: false; error: InferenceError }
 > {
   const url = process.env.INFERENCE_API_URL;
-  if (!url) throw new Error("INFERENCE_API_URL belum di-set di .env.local");
+  const key = process.env.INFERENCE_API_KEY;
+  if (!url || !key)
+    throw new Error(
+      "INFERENCE_API_URL / INFERENCE_API_KEY belum diisi di .env.local",
+    );
 
   const body = new FormData();
   body.append("file", image, "image.jpg");
@@ -30,9 +42,10 @@ export async function predict(
     res = await fetch(`${url}/predict?top_k=3`, {
       method: "POST",
       body,
-      headers: process.env.INFERENCE_API_KEY
-        ? { "X-API-Key": process.env.INFERENCE_API_KEY }
-        : undefined,
+      headers: {
+        "X-API-Key": key,
+        ...(guestIp !== null && { "X-Guest-IP": guestIp }),
+      },
       // HF Spaces yang sedang tidur butuh waktu untuk bangun.
       signal: AbortSignal.timeout(90_000),
     });
@@ -43,6 +56,7 @@ export async function predict(
 
   if (res.status === 400) return { ok: false, error: "invalid_image" };
   if (res.status === 413) return { ok: false, error: "too_large" };
+  if (res.status === 429) return { ok: false, error: "guest_limit" };
 
   const json = res.ok ? await res.json().catch(() => null) : null;
   const parsed = PredictResponse.safeParse(json);

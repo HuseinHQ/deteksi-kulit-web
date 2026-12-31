@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { type InferenceError, type Prediction, predict } from "@/lib/inference";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,16 +27,22 @@ export async function detect(
   }
   if (image.size > MAX_BYTES) return { status: "error", error: "too_large" };
 
-  // ponytail: tamu tidak dibatasi (rate limit), tambahkan sebelum deploy publik.
-  const res = await predict(image);
-  if (!res.ok) return { status: "error", error: res.error };
-
   const supabase = await createClient();
   const userId = (await supabase.auth.getClaims()).data?.claims.sub;
+
+  const res = await predict(image, userId ? null : await clientIp());
+  if (!res.ok) return { status: "error", error: res.error };
+
   const saved = userId
     ? await save(supabase, userId, image, res.data)
     : "guest";
   return { status: "done", result: res.data, saved };
+}
+
+/** IP pengunjung. Vercel menimpa x-forwarded-for, jadi tidak bisa dipalsukan dari browser. */
+async function clientIp() {
+  const forwarded = (await headers()).get("x-forwarded-for");
+  return forwarded?.split(",")[0].trim() || "unknown";
 }
 
 /** Upload foto ke bucket privat lalu catat barisnya. Hasil tetap ditampilkan walau gagal. */

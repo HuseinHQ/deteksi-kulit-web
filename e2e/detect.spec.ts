@@ -1,4 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+// Kuota tamu dihitung per IP: beri tiap tes "IP" sendiri agar tidak saling menghabiskan.
+const asNewGuest = (page: Page) =>
+  page.setExtraHTTPHeaders({ "x-forwarded-for": crypto.randomUUID() });
 
 test("/ diarahkan ke /id dan CTA membuka halaman deteksi", async ({ page }) => {
   await page.goto("/");
@@ -15,6 +19,7 @@ test("/ diarahkan ke /id dan CTA membuka halaman deteksi", async ({ page }) => {
 });
 
 test("tamu bisa mendeteksi dari foto", async ({ page }) => {
+  await asNewGuest(page);
   await page.goto("/id/detect");
   await page.locator("#photo").setInputFiles("e2e/fixtures/skin.jpg");
   await page.getByRole("button", { name: "Analisis foto" }).click();
@@ -58,4 +63,22 @@ test("gambar bisa ditempel dengan Ctrl+V", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Analisis foto" }),
   ).toBeVisible();
+});
+
+test("tamu dibatasi 10 deteksi per jam", async ({ page }) => {
+  test.setTimeout(120_000);
+  await asNewGuest(page);
+  await page.goto("/id/detect");
+  const analyze = async () => {
+    await page.locator("#photo").setInputFiles("e2e/fixtures/skin.jpg");
+    await page.getByRole("button", { name: "Analisis foto" }).click();
+  };
+  for (let i = 0; i < 10; i++) {
+    await analyze();
+    await page.getByRole("button", { name: "Coba foto lain" }).click();
+  }
+  await analyze();
+  await expect(page.getByText("Kuota tamu habis")).toBeVisible();
+  await page.getByRole("link", { name: "Masuk atau daftar gratis" }).click();
+  await expect(page).toHaveURL(/\/id\/login$/);
 });
