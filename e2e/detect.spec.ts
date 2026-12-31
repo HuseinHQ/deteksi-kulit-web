@@ -82,3 +82,58 @@ test("tamu dibatasi 10 deteksi per jam", async ({ page }) => {
   await page.getByRole("link", { name: "Masuk atau daftar gratis" }).click();
   await expect(page).toHaveURL(/\/id\/login$/);
 });
+
+test("foto bisa dipotong dengan mouse dan keyboard", async ({ page }) => {
+  await page.goto("/id/detect");
+  await page.locator("#photo").setInputFiles("e2e/fixtures/skin.jpg"); // 800×600
+  const size = () =>
+    page
+      .locator("form img")
+      .evaluate((i) => [
+        (i as HTMLImageElement).naturalWidth,
+        (i as HTMLImageElement).naturalHeight,
+      ]);
+  await expect.poll(size).toEqual([800, 600]);
+
+  // Mouse: dari foto utuh, tarik sudut kanan bawah ke tengah → seperempat foto
+  await page.getByRole("button", { name: "Potong foto" }).click();
+  await page.getByRole("button", { name: "Foto utuh" }).click();
+  const corner = page.getByRole("button", { name: "Sudut kanan bawah" });
+  await corner.scrollIntoViewIfNeeded();
+  const frame = await page
+    .getByRole("button", { name: "Pindahkan bingkai potong" })
+    .boundingBox();
+  const c = await corner.boundingBox();
+  if (!frame || !c) throw new Error("bingkai potong tidak tampil");
+  await page.mouse.move(c.x + 10, c.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(
+    c.x + 10 - frame.width / 2,
+    c.y + 10 - frame.height / 2,
+    { steps: 5 },
+  );
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Terapkan" }).click();
+  await expect.poll(async () => (await size())[0]).toBeLessThan(410);
+  const [w, h] = await size();
+  expect(Math.abs(w - 400)).toBeLessThan(8);
+  expect(Math.abs(h - 300)).toBeLessThan(8);
+
+  // Keyboard: perkecil sampai batas minimum (15%) → peringatan resolusi rendah
+  await page.getByRole("button", { name: "Potong foto" }).click();
+  await corner.focus();
+  for (let i = 0; i < 25; i++) await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Terapkan" }).click();
+  await expect.poll(async () => (await size())[0]).toBe(120);
+  await expect(page.getByText(/Resolusi foto ini rendah/)).toBeVisible();
+
+  // Batal tidak mengubah foto; "Foto utuh" mengembalikan foto asli
+  await page.getByRole("button", { name: "Potong foto" }).click();
+  await page.getByRole("button", { name: "Foto utuh" }).click();
+  await page.getByRole("button", { name: "Batal" }).click();
+  expect((await size())[0]).toBe(120);
+  await page.getByRole("button", { name: "Potong foto" }).click();
+  await page.getByRole("button", { name: "Foto utuh" }).click();
+  await page.getByRole("button", { name: "Terapkan" }).click();
+  await expect.poll(size).toEqual([800, 600]);
+});

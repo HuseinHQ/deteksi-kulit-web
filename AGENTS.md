@@ -79,6 +79,7 @@ Aturan: tambah dependency hanya jika fitur bawaan React/Next/browser tidak cukup
 | Migrasi | Supabase CLI (devDependency `supabase`): `bunx supabase migration new <nama>` → `bunx supabase db push --remote` (CLI v3: tanpa `--remote` menargetkan stack lokal); lalu `bun run db:types`. Atau lewat MCP Supabase (`apply_migration`), lalu samakan nama file lokal dengan versi di `list_migrations` | – |
 | Upload + drag & drop | `<input type="file" accept="image/*">` + event drag/drop bawaan | react-dropzone |
 | Perkecil gambar | `createImageBitmap` + `canvas.toBlob('image/jpeg', 0.9)` | browser-image-compression |
+| Potong (crop) gambar | `detect/crop-editor.tsx` (pointer events + tombol panah), dipotong dari file asli lewat canvas | react-image-crop, cropperjs |
 | Toast | `sonner` via `bunx --bun shadcn@latest add sonner` | react-hot-toast |
 | Dark mode | **`next-themes`** (`attribute="class"`, `<html suppressHydrationWarning>`). Variabel `.dark` sudah ada di `globals.css` | – |
 | Format tanggal/angka | `Intl.DateTimeFormat` / `Intl.NumberFormat` dengan locale `lang` | date-fns, dayjs, moment |
@@ -130,7 +131,8 @@ src/
     dictionaries.ts             # getDictionary(lang), hasLocale, locales
     dictionaries/id.json, en.json # semua teks UI; bentuk kedua file harus identik
     detect/page.tsx             # halaman deteksi (sudah ada)
-    detect/detect-form.tsx      # client: dropzone, resize, panggil action, tampilkan hasil
+    detect/detect-form.tsx      # client: dropzone, potong + resize, panggil action, tampilkan hasil, panduan foto
+    detect/crop-editor.tsx      # client: bingkai potong; area = pecahan 0..1 dari foto
     detect/actions.ts           # Server Action: validasi → predict → simpan ke Storage + tabel jika login
     login/page.tsx, register/page.tsx # tipis, memanggil auth/auth-page.tsx
     auth/actions.ts, auth/auth-form.tsx, auth/auth-page.tsx # signIn/signUp/signOut + form + kerangka halaman
@@ -221,6 +223,7 @@ Sebelum menyatakan selesai: `bun run lint` dan `bun run build` harus lulus. Jika
 
 - [x] **FastAPI** (repo Python): cek header `X-API-Key` dan `model_version` di respons `/predict`.
 - [x] Ambang *confidence* rendah: **< 0.5** → peringatan "model kurang yakin" (`LOW_CONFIDENCE` di `detect-form.tsx`).
+- [ ] Hosting FastAPI: Docker Space di Hugging Face sekarang butuh paket PRO untuk dibuat. Pilih HF PRO, Google Cloud Run, atau lokal + tunnel. `Dockerfile` di repo Python bisa dipakai di HF maupun Cloud Run (port dari env `PORT`, default 7860). Model v4 berukuran 262 MB, RAM server puncak ±1,1 GB.
 - [ ] Isi deskripsi & saran untuk 23 kelas (`diseases.ts`): sumber referensinya dari mana?
 - [ ] Validasi "ini bukan foto kulit" (model tetap akan memberi salah satu dari 23 kelas untuk gambar apa pun).
 - [ ] Login via Google (OAuth)? Belum masuk MVP.

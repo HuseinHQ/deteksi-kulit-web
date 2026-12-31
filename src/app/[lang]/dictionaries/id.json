@@ -179,12 +179,24 @@
     "analyze": "Analisis foto",
     "analyzing": "Menganalisis…",
     "slow": "Server sedang dinyalakan. Permintaan pertama bisa memakan waktu hingga satu menit.",
-    "tipsTitle": "Tips foto yang baik",
-    "tips": [
-      "Gunakan cahaya terang, sebaiknya cahaya alami",
-      "Ambil dari jarak 10–15 cm, area bermasalah di tengah foto",
-      "Pastikan fokus tajam dan tanpa filter"
-    ],
+    "tips": {
+      "title": "Foto yang bersih, hasil yang lebih baik",
+      "why": "Model menilai seluruh isi foto, lalu mengecilkannya menjadi 299 × 299 piksel. Teks, latar belakang, dan benda lain ikut dinilai, sehingga ciri penyakitnya bisa tertutup dan hasilnya meleset.",
+      "doTitle": "Sebaiknya",
+      "do": [
+        "Cahaya terang dan merata, sebaiknya cahaya alami",
+        "Jarak 10–15 cm, area bermasalah di tengah",
+        "Fokus tajam, tanpa filter",
+        "Sisakan sedikit kulit normal di sekitarnya"
+      ],
+      "avoidTitle": "Hindari",
+      "avoid": [
+        "Teks, tanggal, stiker, atau watermark",
+        "Screenshot atau kolase beberapa foto",
+        "Rambut, pakaian, atau krim yang menutupi",
+        "Latar belakang ramai: potong dulu fotonya"
+      ]
+    },
     "emptyTitle": "Hasil analisis akan muncul di sini",
     "emptyDesc": "Unggah foto, lalu tekan “Analisis foto”.",
     "resultTitle": "Hasil analisis",
@@ -208,7 +220,23 @@
     "saveFailed": "Hasil tidak berhasil disimpan ke riwayat.",
     "loginToSave": "Masuk untuk menyimpan",
     "guestLimitTitle": "Kuota tamu habis",
-    "guestLimitLogin": "Masuk atau daftar gratis"
+    "guestLimitLogin": "Masuk atau daftar gratis",
+    "crop": {
+      "start": "Potong foto",
+      "hint": "Ada teks atau latar yang tidak perlu? Potong dulu agar hanya area kulit yang terlihat.",
+      "editing": "Geser bingkai atau tarik sudutnya. Dengan keyboard, pakai tombol panah.",
+      "lowRes": "Resolusi foto ini rendah, jadi hasilnya bisa kurang akurat. Pakai foto yang lebih dekat atau potong lebih lebar.",
+      "full": "Foto utuh",
+      "cancel": "Batal",
+      "apply": "Terapkan",
+      "move": "Pindahkan bingkai potong",
+      "corners": [
+        "Sudut kiri atas",
+        "Sudut kanan atas",
+        "Sudut kiri bawah",
+        "Sudut kanan bawah"
+      ]
+    }
   },
   "auth": {
     "login": {

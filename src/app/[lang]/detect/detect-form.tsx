@@ -2,10 +2,12 @@
 
 import {
   CheckIcon,
+  CropIcon,
   ImageUpIcon,
   Loader2Icon,
   RotateCcwIcon,
   TriangleAlertIcon,
+  XIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,30 +19,55 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { InferenceError } from "@/lib/inference";
 import { cn } from "@/lib/utils";
 import { detect } from "./actions";
+import { type Crop, CropEditor, FULL_CROP } from "./crop-editor";
 
 const MAX_UPLOAD = 10 * 1024 * 1024;
-const MAX_SIDE = 1024; // model hanya butuh 299×299
+const MAX_SIDE = 1024;
+const MODEL_SIDE = 299; // ukuran input model; foto yang lebih kecil terpaksa diperbesar
 
-/** Perkecil & ubah ke JPEG. createImageBitmap juga menerapkan rotasi EXIF foto HP. */
-async function shrink(file: File): Promise<Blob> {
+type Photo = {
+  file: File; // foto asli, sumber setiap pemotongan agar resolusinya tidak turun
+  fullUrl: string; // foto utuh, ditampilkan saat memotong
+  url: string; // hasil potongan = yang dikirim ke model
+  blob: Blob;
+  crop: Crop;
+  ratio: number; // lebar / tinggi foto utuh
+  lowRes: boolean;
+};
+
+/** Potong, perkecil, ubah ke JPEG. createImageBitmap juga menerapkan rotasi EXIF foto HP. */
+async function render(file: File, crop: Crop) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const ratio = bmp.width / bmp.height;
+  const [w, h] = [bmp.width * crop.w, bmp.height * crop.h];
+  const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D tidak tersedia");
   ctx.fillStyle = "#fff"; // PNG transparan → latar putih, bukan hitam
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(
+    bmp,
+    bmp.width * crop.x,
+    bmp.height * crop.y,
+    w,
+    h,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
   bmp.close();
-  return new Promise((resolve, reject) =>
+  const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error("Gagal encode JPEG"))),
       "image/jpeg",
       0.9,
     ),
   );
+  return { blob, crop, ratio, lowRes: Math.min(w, h) < MODEL_SIDE };
 }
 
 export function DetectForm({
@@ -51,18 +78,21 @@ export function DetectForm({
   t: Dictionary["detect"];
 }) {
   const [state, action, pending] = useActionState(detect, { status: "idle" });
-  const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
+  const [image, setImage] = useState<Photo | null>(null);
+  const [cropDraft, setCropDraft] = useState<Crop | null>(null); // null = tidak sedang memotong
   const [localError, setLocalError] = useState<InferenceError | null>(null);
   // true = hasil action yang tersimpan milik foto sebelumnya, jangan ditampilkan
   const [stale, setStale] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [slow, setSlow] = useState(false);
 
+  const { url, fullUrl } = image ?? {};
   useEffect(() => {
-    if (!image) return;
-    const { url } = image;
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
+    if (url) return () => URL.revokeObjectURL(url);
+  }, [url]);
+  useEffect(() => {
+    if (fullUrl) return () => URL.revokeObjectURL(fullUrl);
+  }, [fullUrl]);
 
   useEffect(() => {
     if (!pending) return;
@@ -90,6 +120,7 @@ export function DetectForm({
     if (!file) return;
     setStale(true);
     setLocalError(null);
+    setCropDraft(null);
     if (!file.type.startsWith("image/")) {
       setLocalError("invalid_image");
       return;
@@ -99,12 +130,30 @@ export function DetectForm({
       return;
     }
     try {
-      const blob = await shrink(file);
-      setImage({ blob, url: URL.createObjectURL(blob) });
+      const full = await render(file, FULL_CROP);
+      setImage({
+        ...full,
+        file,
+        // dua URL terpisah: url dibuang setiap kali dipotong ulang, fullUrl tidak
+        url: URL.createObjectURL(full.blob),
+        fullUrl: URL.createObjectURL(full.blob),
+      });
     } catch {
       setImage(null);
       setLocalError("invalid_image");
     }
+  }
+
+  async function applyCrop() {
+    if (!image || !cropDraft) return;
+    const cropped = await render(image.file, cropDraft);
+    setImage({
+      ...image,
+      ...cropped,
+      url: URL.createObjectURL(cropped.blob),
+    });
+    setCropDraft(null);
+    setStale(true); // hasil lama milik potongan sebelumnya
   }
 
   function submit() {
@@ -118,6 +167,7 @@ export function DetectForm({
 
   function reset() {
     setImage(null);
+    setCropDraft(null);
     setStale(true);
     setLocalError(null);
   }
@@ -128,7 +178,7 @@ export function DetectForm({
   const result = done?.result ?? null;
 
   return (
-    <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+    <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-8">
       {/* Kiri: unggah */}
       <div>
         <form
@@ -160,17 +210,35 @@ export function DetectForm({
             }}
           />
           {image ? (
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-              <Image
-                src={image.url}
-                alt=""
-                fill
-                unoptimized
-                className={cn(
-                  "object-contain transition-opacity",
-                  pending && "opacity-60",
-                )}
-              />
+            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-muted">
+              {cropDraft ? (
+                // Kotak seukuran foto (bukan bidang 4:3), agar bingkai pas di atas foto
+                <div
+                  className={cn(
+                    "relative",
+                    image.ratio >= 4 / 3 ? "w-full" : "h-full",
+                  )}
+                  style={{ aspectRatio: image.ratio }}
+                >
+                  <Image src={image.fullUrl} alt="" fill unoptimized />
+                  <CropEditor
+                    crop={cropDraft}
+                    onChange={setCropDraft}
+                    t={t.crop}
+                  />
+                </div>
+              ) : (
+                <Image
+                  src={image.url}
+                  alt=""
+                  fill
+                  unoptimized
+                  className={cn(
+                    "object-contain transition-opacity",
+                    pending && "opacity-60",
+                  )}
+                />
+              )}
             </div>
           ) : (
             <label
@@ -188,7 +256,65 @@ export function DetectForm({
           )}
 
           {image && (
+            <p
+              aria-live="polite"
+              className="flex gap-2 px-1 pt-3 text-sm text-muted-foreground"
+            >
+              {image.lowRes && !cropDraft && (
+                <TriangleAlertIcon
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-destructive"
+                />
+              )}
+              {cropDraft
+                ? t.crop.editing
+                : image.lowRes
+                  ? t.crop.lowRes
+                  : t.crop.hint}
+            </p>
+          )}
+
+          {image && cropDraft && (
+            <div className="flex flex-wrap items-center gap-2 px-1 pt-3">
+              <Button
+                variant="ghost"
+                size="lg"
+                className="mr-auto"
+                onClick={() => setCropDraft(FULL_CROP)}
+              >
+                {t.crop.full}
+              </Button>
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => setCropDraft(null)}
+              >
+                {t.crop.cancel}
+              </Button>
+              <Button size="lg" onClick={applyCrop}>
+                {t.crop.apply}
+              </Button>
+            </div>
+          )}
+
+          {image && !cropDraft && (
             <div className="flex flex-wrap items-center justify-end gap-2 px-1 pt-3">
+              <Button
+                variant="outline"
+                size="lg"
+                className="mr-auto"
+                disabled={pending}
+                onClick={() =>
+                  setCropDraft(
+                    image.crop === FULL_CROP
+                      ? { x: 0.1, y: 0.1, w: 0.8, h: 0.8 }
+                      : image.crop,
+                  )
+                }
+              >
+                <CropIcon data-icon="inline-start" />
+                {t.crop.start}
+              </Button>
               <label
                 htmlFor="photo"
                 aria-disabled={pending}
@@ -213,25 +339,13 @@ export function DetectForm({
             </div>
           )}
         </form>
-
-        <h2 className="mt-8 text-sm font-medium">{t.tipsTitle}</h2>
-        <ul className="mt-3 divide-y border-y">
-          {t.tips.map((tip, i) => (
-            <li key={tip} className="flex gap-4 py-3 text-sm">
-              <span className="font-mono text-xs leading-5 text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {tip}
-            </li>
-          ))}
-        </ul>
       </div>
 
       {/* Kanan: hasil */}
       <section
         aria-live="polite"
         aria-busy={pending}
-        className="rounded-3xl border bg-card p-6 sm:p-8"
+        className="rounded-3xl border bg-card p-6 sm:p-8 lg:row-span-2"
       >
         {pending ? (
           <div className="flex h-full min-h-72 flex-col items-center justify-center gap-3 text-center">
@@ -283,6 +397,50 @@ export function DetectForm({
           </div>
         )}
       </section>
+
+      {/* Panduan: di HP tampil setelah hasil, di desktop di bawah form */}
+      <div>
+        <h2 className="font-serif text-2xl">{t.tips.title}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t.tips.why}</p>
+        <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <TipList title={t.tips.doTitle} items={t.tips.do}>
+            <CheckIcon
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-primary"
+            />
+          </TipList>
+          <TipList title={t.tips.avoidTitle} items={t.tips.avoid}>
+            <XIcon
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-destructive"
+            />
+          </TipList>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TipList({
+  title,
+  items,
+  children: icon,
+}: {
+  title: string;
+  items: string[];
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <h3 className="text-sm font-medium">{title}</h3>
+      <ul className="mt-2 divide-y border-y">
+        {items.map((item) => (
+          <li key={item} className="flex gap-3 py-2.5 text-sm">
+            {icon}
+            {item}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

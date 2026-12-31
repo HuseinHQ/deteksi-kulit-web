@@ -179,12 +179,24 @@
     "analyze": "Analyze photo",
     "analyzing": "Analyzing…",
     "slow": "The server is waking up. The first request can take up to a minute.",
-    "tipsTitle": "Tips for a good photo",
-    "tips": [
-      "Use bright light, natural light if possible",
-      "Shoot from 10–15 cm away with the affected area in the center",
-      "Keep it in sharp focus, with no filters"
-    ],
+    "tips": {
+      "title": "Cleaner photo, better result",
+      "why": "The model looks at everything in the photo, then shrinks it to 299 × 299 pixels. Text, background, and other objects are judged too, so they can hide the signs of the disease and lead to a wrong result.",
+      "doTitle": "Do",
+      "do": [
+        "Use bright, even light, natural light if possible",
+        "Shoot from 10–15 cm away with the affected area in the center",
+        "Keep it in sharp focus, with no filters",
+        "Leave a little normal skin around it"
+      ],
+      "avoidTitle": "Avoid",
+      "avoid": [
+        "Text, dates, stickers, or watermarks",
+        "Screenshots or collages of several photos",
+        "Hair, clothing, or cream covering the area",
+        "Busy backgrounds: crop the photo first"
+      ]
+    },
     "emptyTitle": "Your result will appear here",
     "emptyDesc": "Upload a photo, then press “Analyze photo”.",
     "resultTitle": "Analysis result",
@@ -208,7 +220,23 @@
     "saveFailed": "The result couldn't be saved to your history.",
     "loginToSave": "Sign in to save",
     "guestLimitTitle": "Guest limit reached",
-    "guestLimitLogin": "Sign in or register for free"
+    "guestLimitLogin": "Sign in or register for free",
+    "crop": {
+      "start": "Crop photo",
+      "hint": "Unneeded text or background? Crop the photo so only the skin area is visible.",
+      "editing": "Move the frame or drag its corners. On a keyboard, use the arrow keys.",
+      "lowRes": "This photo has a low resolution, so the result may be less accurate. Use a closer photo or a wider crop.",
+      "full": "Full photo",
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "move": "Move the crop frame",
+      "corners": [
+        "Top left corner",
+        "Top right corner",
+        "Bottom left corner",
+        "Bottom right corner"
+      ]
+    }
   },
   "auth": {
     "login": {
